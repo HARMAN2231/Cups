@@ -1,0 +1,681 @@
+{
+  "name": "Cafe Pass",
+  "version": "1.0.0",
+  "description": "Mobile-first cafe subscription pass app inspired by a warm, minimalist coffee aesthetic.",
+  "platform": {
+    "primary": "mobile",
+    "layout": "responsive",
+    "design_reference": "Warm ivory surfaces, espresso typography, rounded cards, subtle shadows, editorial coffee photography and restrained pill controls."
+  },
+  "designTokens": {
+    "colors": {
+      "background": "#F4EFE7",
+      "surface": "#FFFCF7",
+      "surfaceMuted": "#EEE7DC",
+      "textPrimary": "#29221E",
+      "textSecondary": "#81766D",
+      "textMuted": "#A69A8F",
+      "accent": "#382A23",
+      "accentPressed": "#241B17",
+      "accentSoft": "#E8DED2",
+      "border": "#E5DDD2",
+      "success": "#58745B",
+      "successSoft": "#E7EEE5",
+      "warning": "#A87538",
+      "warningSoft": "#F5EBDD",
+      "danger": "#A34D43",
+      "dangerSoft": "#F5E7E4",
+      "white": "#FFFFFF"
+    },
+    "typography": {
+      "fontFamily": {
+        "display": "Inter",
+        "body": "Inter",
+        "numeric": "Inter"
+      },
+      "weights": {
+        "regular": 400,
+        "medium": 500,
+        "semibold": 600,
+        "bold": 700
+      },
+      "scale": {
+        "display": {
+          "size": 32,
+          "lineHeight": 38,
+          "weight": 600,
+          "letterSpacing": -0.8
+        },
+        "h1": {
+          "size": 28,
+          "lineHeight": 34,
+          "weight": 600,
+          "letterSpacing": -0.6
+        },
+        "h2": {
+          "size": 22,
+          "lineHeight": 28,
+          "weight": 600
+        },
+        "h3": {
+          "size": 18,
+          "lineHeight": 24,
+          "weight": 600
+        },
+        "body": {
+          "size": 15,
+          "lineHeight": 22,
+          "weight": 400
+        },
+        "bodySmall": {
+          "size": 13,
+          "lineHeight": 18,
+          "weight": 400
+        },
+        "label": {
+          "size": 12,
+          "lineHeight": 16,
+          "weight": 600
+        },
+        "caption": {
+          "size": 11,
+          "lineHeight": 15,
+          "weight": 400
+        }
+      }
+    },
+    "spacing": {
+      "2xs": 4,
+      "xs": 8,
+      "sm": 12,
+      "md": 16,
+      "lg": 20,
+      "xl": 24,
+      "2xl": 32,
+      "3xl": 40,
+      "4xl": 48
+    },
+    "radii": {
+      "small": 10,
+      "medium": 16,
+      "large": 22,
+      "xlarge": 28,
+      "pill": 999
+    },
+    "shadows": {
+      "card": "0 6px 24px rgba(54, 39, 29, 0.07)",
+      "floating": "0 10px 32px rgba(54, 39, 29, 0.12)"
+    },
+    "sizes": {
+      "touchTargetMin": 44,
+      "contentMaxWidth": 520,
+      "screenGutter": 22
+    }
+  },
+  "visualGuidelines": {
+    "imagery": {
+      "style": "Natural cafe photography with warm daylight, neutral stone or cream backgrounds, close-up coffee and cafe details.",
+      "usage": "Use photography sparingly as a hero or cafe thumbnail. Do not let images compete with pass status, redemption code or transactional details."
+    },
+    "surfaces": "Prefer warm off-white cards on a slightly darker ivory page background.",
+    "buttons": "Primary actions use dark espresso rounded pills with white text. Secondary actions use soft neutral outlined or filled controls.",
+    "density": "Airy, editorial spacing with clear hierarchy.",
+    "motion": "Use subtle 160-220ms ease-out transitions."
+  },
+  "components": {
+    "primaryButton": {
+      "height": 54,
+      "radius": "pill",
+      "background": "accent",
+      "textColor": "white",
+      "fontWeight": 600
+    },
+    "secondaryButton": {
+      "height": 48,
+      "radius": "pill",
+      "background": "surfaceMuted",
+      "textColor": "textPrimary"
+    },
+    "textField": {
+      "height": 52,
+      "radius": "medium",
+      "background": "surface",
+      "border": "border",
+      "focusBorder": "accent"
+    },
+    "card": {
+      "radius": "large",
+      "background": "surface",
+      "shadow": "card",
+      "padding": 18
+    },
+    "chip": {
+      "height": 34,
+      "radius": "pill",
+      "selectedBackground": "accent",
+      "selectedText": "white",
+      "unselectedBackground": "surfaceMuted"
+    },
+    "statusBadge": {
+      "radius": "pill",
+      "paddingX": 10,
+      "paddingY": 6,
+      "fontSize": 11
+    },
+    "bottomNavigation": {
+      "height": 72,
+      "background": "surface",
+      "items": [
+        {
+          "label": "Explore",
+          "icon": "coffee"
+        },
+        {
+          "label": "My Pass",
+          "icon": "ticket"
+        },
+        {
+          "label": "Activity",
+          "icon": "receipt"
+        },
+        {
+          "label": "Profile",
+          "icon": "user"
+        }
+      ]
+    },
+    "codePanel": {
+      "background": "accent",
+      "textColor": "white",
+      "radius": "xlarge",
+      "padding": 24,
+      "codeLetterSpacing": 5
+    }
+  },
+  "navigation": {
+    "customer": {
+      "type": "bottomTabs",
+      "tabs": [
+        "cafes",
+        "pass",
+        "activity",
+        "profile"
+      ],
+      "defaultTab": "cafes"
+    },
+    "cafe": {
+      "type": "stack",
+      "defaultScreen": "cafeDesk",
+      "screens": [
+        "cafeDesk",
+        "redemptionResult",
+        "cafeProfile"
+      ]
+    },
+    "auth": {
+      "screens": [
+        "welcome",
+        "customerSignUp",
+        "customerLogin",
+        "cafeLogin"
+      ],
+      "cafePublicSignup": false
+    }
+  },
+  "screens": {
+    "welcome": {
+      "role": "entry",
+      "layout": "editorialHero",
+      "background": "background",
+      "content": [
+        {
+          "type": "eyebrow",
+          "text": "GOOD COFFEE. BETTER DAYS."
+        },
+        {
+          "type": "heading",
+          "text": "Great coffee brings people together.",
+          "style": "h1"
+        },
+        {
+          "type": "body",
+          "text": "Freshly brewed, thoughtfully crafted, just for you."
+        },
+        {
+          "type": "heroImage",
+          "subject": "Iced latte on a warm neutral cafe table",
+          "aspectRatio": "4:5"
+        },
+        {
+          "type": "primaryButton",
+          "label": "Get Started",
+          "action": "openAuthChoices"
+        }
+      ],
+      "secondaryAction": {
+        "label": "Already have an account? Log in",
+        "action": "openLoginChoices"
+      }
+    },
+    "authChoices": {
+      "layout": "centeredForm",
+      "title": "Welcome",
+      "actions": [
+        {
+          "label": "Continue as Customer",
+          "action": "customerSignUp"
+        },
+        {
+          "label": "Customer Login",
+          "action": "customerLogin"
+        },
+        {
+          "label": "Cafe Login",
+          "action": "cafeLogin"
+        }
+      ],
+      "note": "Cafe accounts are provisioned through seed data. Do not show a cafe signup option."
+    },
+    "customerSignUp": {
+      "layout": "centeredForm",
+      "title": "Create Your Account",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Full Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "required": true
+        },
+        {
+          "name": "phone",
+          "label": "Mobile Number",
+          "type": "tel",
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "password",
+          "required": true
+        }
+      ],
+      "primaryAction": {
+        "label": "Create Account",
+        "action": "submitCustomerSignup"
+      },
+      "footer": "Already a member? Log in"
+    },
+    "customerLogin": {
+      "layout": "centeredForm",
+      "title": "Good to See You Again",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "type": "email",
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "password",
+          "required": true
+        }
+      ],
+      "primaryAction": {
+        "label": "Log In",
+        "action": "submitCustomerLogin"
+      }
+    },
+    "cafeLogin": {
+      "layout": "centeredForm",
+      "title": "Cafe Desk Login",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Cafe Email",
+          "type": "email",
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "type": "password",
+          "required": true
+        }
+      ],
+      "primaryAction": {
+        "label": "Log In",
+        "action": "submitCafeLogin"
+      },
+      "note": "Only seeded cafe accounts can sign in."
+    },
+    "cafes": {
+      "role": "customer",
+      "layout": "discoveryList",
+      "header": {
+        "eyebrow": "YOUR LOCAL COFFEE GUIDE",
+        "title": "Find Your Next Favourite Cafe",
+        "subtitle": "Good coffee, closer to you."
+      },
+      "filters": [
+        {
+          "name": "city",
+          "type": "select",
+          "label": "City",
+          "default": "All Cities"
+        }
+      ],
+      "listItem": {
+        "type": "cafeCard",
+        "fields": [
+          "coverImage",
+          "name",
+          "shortAddress",
+          "city",
+          "distanceIfAvailable"
+        ],
+        "action": "openCafeDetail"
+      },
+      "emptyState": {
+        "title": "No Cafes Found",
+        "body": "Try another city or clear your filter."
+      }
+    },
+    "cafeDetail": {
+      "role": "customer",
+      "layout": "detail",
+      "content": [
+        {
+          "type": "coverImage",
+          "aspectRatio": "16:9"
+        },
+        {
+          "type": "title",
+          "field": "cafe.name",
+          "style": "h1"
+        },
+        {
+          "type": "body",
+          "field": "cafe.address"
+        },
+        {
+          "type": "body",
+          "field": "cafe.description"
+        },
+        {
+          "type": "metadata",
+          "fields": [
+            "city",
+            "openingHoursIfAvailable"
+          ]
+        }
+      ],
+      "activePassState": {
+        "condition": "pass.status == active",
+        "primaryAction": {
+          "label": "Redeem Here",
+          "action": "createRedemptionCode"
+        }
+      },
+      "inactivePassState": {
+        "condition": "pass.status != active",
+        "card": {
+          "title": "Make Every Coffee Count",
+          "body": "Subscribe to the pass and redeem at participating cafes.",
+          "action": {
+            "label": "Explore the Pass",
+            "action": "openPass"
+          }
+        }
+      }
+    },
+    "pass": {
+      "role": "customer",
+      "layout": "passOverview",
+      "header": {
+        "eyebrow": "YOUR DAILY COFFEE RITUAL",
+        "title": "A Better Way to Do Your Daily Coffee"
+      },
+      "comparison": {
+        "title": "Your Coffee Habit, Simplified",
+        "dailyHabit": {
+          "label": "Daily Cafe Spend",
+          "amount": 280,
+          "currency": "INR",
+          "period": "per day"
+        },
+        "subscription": {
+          "label": "Cafe Pass",
+          "amount": 2999,
+          "currency": "INR",
+          "period": "subscription period"
+        },
+        "visual": "Two clean comparison cards with the pass price emphasized. Avoid implying guaranteed savings beyond the displayed comparison."
+      },
+      "checkout": {
+        "type": "demo",
+        "primaryAction": {
+          "label": "Subscribe for ₹2,999",
+          "action": "demoCheckout"
+        },
+        "disclaimer": "Demo checkout only. No real payment is collected."
+      },
+      "activeState": {
+        "condition": "pass.status == active",
+        "summaryCards": [
+          {
+            "label": "Days Left",
+            "value": "pass.daysLeft"
+          },
+          {
+            "label": "Cups Used",
+            "value": "pass.cupsUsed"
+          },
+          {
+            "label": "Cups Remaining Today",
+            "value": "pass.cupsRemainingToday"
+          }
+        ],
+        "primaryAction": {
+          "label": "Redeem at a Cafe",
+          "action": "openCafePickerForRedemption"
+        }
+      },
+      "inactiveState": {
+        "condition": "pass.status != active",
+        "message": "Your pass is not active yet. Subscribe to start redeeming."
+      }
+    },
+    "code": {
+      "role": "customer",
+      "layout": "focusedRedemption",
+      "header": {
+        "title": "Your Coffee Code",
+        "subtitle": "Show this code at the cafe counter."
+      },
+      "content": [
+        {
+          "type": "cafeName",
+          "field": "redemption.cafeName"
+        },
+        {
+          "type": "codePanel",
+          "field": "redemption.code",
+          "style": "largeHighContrast"
+        },
+        {
+          "type": "countdown",
+          "field": "redemption.expiresAt",
+          "label": "Code Expires In"
+        },
+        {
+          "type": "helperText",
+          "text": "The cafe will confirm your code before serving."
+        }
+      ],
+      "rules": [
+        "A newly generated code cancels the previous unspent code.",
+        "Show a clear expired state when the countdown reaches zero.",
+        "Do not display a usable code after it has expired or been redeemed."
+      ],
+      "actions": [
+        {
+          "label": "Generate New Code",
+          "action": "replaceUnspentCode",
+          "style": "secondary"
+        },
+        {
+          "label": "Back to Pass",
+          "action": "openPass",
+          "style": "text"
+        }
+      ]
+    },
+    "cafePicker": {
+      "role": "customer",
+      "layout": "selectionSheet",
+      "title": "Choose a Cafe",
+      "subtitle": "Where would you like to use your pass?",
+      "content": "Filterable cafe list. Selecting a cafe starts code generation.",
+      "primaryAction": {
+        "label": "Continue",
+        "action": "createRedemptionCode"
+      }
+    },
+    "cafeDesk": {
+      "role": "cafe",
+      "layout": "operationsDashboard",
+      "header": {
+        "eyebrow": "CAFE DESK",
+        "title": "Welcome Back",
+        "subtitle": "Confirm a customer pass in a few seconds."
+      },
+      "verificationCard": {
+        "title": "Redeem a Customer Code",
+        "fields": [
+          {
+            "name": "code",
+            "label": "Enter Code",
+            "type": "text",
+            "autocapitalize": "characters",
+            "required": true
+          }
+        ],
+        "primaryAction": {
+          "label": "Confirm Code",
+          "action": "verifyAndRedeemCode"
+        },
+        "states": {
+          "success": {
+            "tone": "success",
+            "title": "Redemption Confirmed",
+            "body": "This cup has been added to today's total."
+          },
+          "invalid": {
+            "tone": "danger",
+            "title": "Code Not Valid",
+            "body": "Check the code and try again."
+          },
+          "expired": {
+            "tone": "warning",
+            "title": "Code Expired",
+            "body": "Ask the customer to generate a new code."
+          },
+          "alreadyUsed": {
+            "tone": "warning",
+            "title": "Code Already Used",
+            "body": "This code has already been redeemed."
+          }
+        }
+      },
+      "metrics": [
+        {
+          "label": "Today's Cups",
+          "value": "cafe.todayCups",
+          "format": "integer"
+        },
+        {
+          "label": "Month-to-Date Cups",
+          "value": "cafe.monthToDateCups",
+          "format": "integer"
+        },
+        {
+          "label": "Amount Owed",
+          "value": "cafe.monthToDateCups * cafe.snapshottedPayout",
+          "format": "currencyINR"
+        }
+      ],
+      "footerNote": "Amount owed is calculated using the payout value snapshotted for each redeemed cup."
+    },
+    "activity": {
+      "role": "customer",
+      "layout": "timelineList",
+      "title": "Your Coffee Moments",
+      "content": "List recent successful redemptions with cafe name, date and cup status.",
+      "emptyState": {
+        "title": "Your First Cup Is Waiting",
+        "body": "Find a cafe and redeem your pass to see activity here."
+      }
+    },
+    "profile": {
+      "role": "customer",
+      "layout": "settingsList",
+      "title": "Your Account",
+      "items": [
+        "Personal Details",
+        "Pass Status",
+        "Help and Support",
+        "Log Out"
+      ]
+    }
+  },
+  "interactionRules": [
+    {
+      "id": "auth-role-routing",
+      "rule": "Route customers to customer tabs and seeded cafe accounts to the cafe desk after successful login."
+    },
+    {
+      "id": "pass-gating",
+      "rule": "Only an active customer pass exposes redemption actions."
+    },
+    {
+      "id": "single-unspent-code",
+      "rule": "Creating a new code invalidates the previous unspent code for that customer."
+    },
+    {
+      "id": "code-expiry",
+      "rule": "The code countdown must be driven by the server expiry timestamp. Expired codes cannot be redeemed."
+    },
+    {
+      "id": "cafe-code-validation",
+      "rule": "Cafe confirmation must validate code status, expiry, cafe association and whether it has already been redeemed."
+    },
+    {
+      "id": "payout-snapshot",
+      "rule": "Month-to-date cafe payout uses the payout amount snapshotted at each redemption, not the cafe's current payout setting."
+    },
+    {
+      "id": "demo-payment",
+      "rule": "Checkout is explicitly a demo flow and must never imply that a real payment was processed."
+    }
+  ],
+  "accessibility": {
+    "minimumTouchTarget": 44,
+    "contrast": "Maintain WCAG AA contrast for body text and controls.",
+    "forms": "Every field has a persistent visible label, clear validation text and appropriate keyboard type.",
+    "status": "Do not communicate success, failure, expiry or pass state through color alone. Pair color with text or icon.",
+    "dynamicText": "Announce code expiry and redemption result changes to assistive technology."
+  },
+  "responsiveRules": {
+    "mobile": "Single-column layout with bottom navigation for customer screens.",
+    "tablet": "Constrain content width and use two-column cafe cards where space permits.",
+    "desktop": "Center customer content in a max-width shell. Cafe desk may use a two-column metrics and verification layout."
+  }
+}

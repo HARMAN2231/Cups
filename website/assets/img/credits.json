@@ -1,0 +1,115 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f199313947.jpg",
+   "files": [
+    "photo-f199313947-500.jpg",
+    "photo-f199313947-960.jpg",
+    "photo-f199313947-1280.jpg",
+    "photo-f199313947.jpg",
+    "hero-wide.jpg",
+    "hero-phone.jpg"
+   ],
+   "id": "f199313947",
+   "alt": "Iced latte",
+   "by": "Kritzolina",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Iced_latte.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f134948381-960.jpg",
+   "files": [
+    "photo-f134948381-500.jpg",
+    "photo-f134948381-960.jpg",
+    "ch-counter.jpg"
+   ],
+   "id": "f134948381",
+   "alt": "Cappuccino and cookie",
+   "by": "TricksterWildcat",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cappuccino_and_cookie.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f70214600.jpg",
+   "files": [
+    "photo-f70214600-500.jpg",
+    "photo-f70214600-960.jpg",
+    "photo-f70214600.jpg",
+    "ch-code.jpg"
+   ],
+   "id": "f70214600",
+   "alt": "Latte art 4",
+   "by": "Kim Sanso",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Latte_art_4.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f143823165.jpg",
+   "files": [
+    "photo-f143823165-500.jpg",
+    "photo-f143823165-960.jpg",
+    "photo-f143823165.jpg",
+    "cup.jpg"
+   ],
+   "id": "f143823165",
+   "alt": "A cup of cappuccino",
+   "by": "Vee Satayamas",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_cup_of_cappuccino.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f122469412-960.jpg",
+   "files": [
+    "photo-f122469412-500.jpg",
+    "photo-f122469412-960.jpg",
+    "two.jpg"
+   ],
+   "id": "f122469412",
+   "alt": "Latte and dark coffee",
+   "by": "Bex Walton",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Latte_and_dark_coffee.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f78777859-960.jpg",
+   "files": [
+    "photo-f78777859-500.jpg",
+    "photo-f78777859-960.jpg",
+    "ch-date.jpg"
+   ],
+   "id": "f78777859",
+   "alt": "Caffellatte 1",
+   "by": "Coffeevore",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Caffellatte_1.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f196497947.jpg",
+   "files": [
+    "photo-f196497947-500.jpg",
+    "photo-f196497947-960.jpg",
+    "photo-f196497947.jpg"
+   ],
+   "id": "f196497947",
+   "alt": "Coffee preparation in a modern cafe with steaming equipment and skilled barista at work during the morning rush hour",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Coffee_preparation_in_a_modern_cafe_with_steaming_equipment_and_skilled_barista_at_work_during_the_morning_rush_hour.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}
