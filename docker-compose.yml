@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cups-db
+    environment:
+      POSTGRES_USER: cups
+      POSTGRES_PASSWORD: cups
+      POSTGRES_DB: cups
+    ports:
+      - "5432:5432"
+    volumes:
+      - cups_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cups -d cups"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  cups_pg_data:

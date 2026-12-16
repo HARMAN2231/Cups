@@ -1,0 +1,232 @@
+/* ── Once-play media (GIF → still) ── */
+.once-play {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+.once-play-still,
+.once-play-gif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.once-play-still.is-visible,
+.once-play-gif.is-visible {
+  opacity: 1;
+}
+
+.once-play-gif {
+  z-index: 1;
+}
+
+/* ── Brew loader (first paint) ── */
+.brew-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.brew-loader-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 52%;
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 100%, rgba(157, 89, 53, 0.22), transparent 55%),
+    #0e0605;
+}
+
+.brew-loader-panel--top {
+  top: 0;
+  height: 50%;
+  background:
+    radial-gradient(ellipse 70% 90% at 50% 100%, rgba(157, 89, 53, 0.28), transparent 60%),
+    #0e0605;
+  border-bottom: 1px solid rgba(234, 227, 210, 0.08);
+}
+
+.brew-loader-panel--bottom {
+  bottom: 0;
+  height: 50%;
+  background:
+    radial-gradient(ellipse 70% 90% at 50% 0%, rgba(94, 51, 38, 0.45), transparent 60%),
+    #0e0605;
+  border-top: 1px solid rgba(234, 227, 210, 0.08);
+}
+
+.brew-loader-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 2rem;
+}
+
+.brew-loader-steam {
+  position: absolute;
+  inset: auto 0 55%;
+  height: 140px;
+  opacity: 0.85;
+}
+
+.brew-loader-mark {
+  display: flex;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #eae3d2;
+  text-transform: none;
+}
+
+.brew-loader-space {
+  width: 0.35em;
+}
+
+.brew-loader-tag {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #9d938d;
+}
+
+.brew-loader-bar {
+  margin-top: 1.25rem;
+  width: min(180px, 42vw);
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(234, 227, 210, 0.12);
+  overflow: hidden;
+}
+
+.brew-loader-bar span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #5e3326, #9d5935, #eae3d2);
+  border-radius: inherit;
+}
+
+/* Ambient CSS steam — soft rising wisps, no image assets */
+.premium-steam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.premium-steam-wisp {
+  position: absolute;
+  bottom: 18%;
+  width: 28px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(234, 227, 210, 0.35) 0%,
+    rgba(234, 227, 210, 0.08) 45%,
+    transparent 70%
+  );
+  filter: blur(6px);
+  opacity: 0;
+  animation: premium-steam-rise 4.8s ease-in-out infinite;
+}
+
+.premium-steam-wisp:nth-child(1) {
+  left: 42%;
+  animation-delay: 0s;
+}
+
+.premium-steam-wisp:nth-child(2) {
+  left: 48%;
+  width: 22px;
+  height: 110px;
+  animation-delay: 1.2s;
+}
+
+.premium-steam-wisp:nth-child(3) {
+  left: 54%;
+  width: 18px;
+  height: 80px;
+  animation-delay: 2.4s;
+}
+
+.premium-steam--corner {
+  position: fixed;
+  z-index: 4;
+  width: min(200px, 36vw);
+  height: min(260px, 42vh);
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.premium-steam--corner .premium-steam-wisp {
+  bottom: 0;
+}
+
+.premium-steam--br {
+  right: 2%;
+  bottom: 6%;
+}
+
+.premium-steam--tl {
+  left: 2%;
+  top: 10%;
+  transform: scaleY(-1);
+  opacity: 0.35;
+}
+
+.premium-route-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 55% 45% at 50% 40%,
+    rgba(234, 227, 210, 0.08),
+    transparent 70%
+  );
+}
+
+@keyframes premium-steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scaleX(1);
+  }
+  20% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70px) scaleX(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-steam,
+  .premium-steam--corner,
+  .premium-route-veil {
+    display: none !important;
+  }
+}
