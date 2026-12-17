@@ -67,6 +67,14 @@ Seeded by `go run ./cmd/seed`. Passwords are **bcrypt-hashed** before insert (ne
 | `GOOGLE_CLIENT_ID` | empty (Gmail login off) |
 | `GOOGLE_CLIENT_SECRET` | empty |
 | `GOOGLE_REDIRECT_URL` | `http://localhost:8080/api/auth/google/callback` |
+| `VITE_GOOGLE_MAPS_API_KEY` | empty (schematic map; set for live Google Maps) |
+
+### Google Maps (café map)
+
+1. In Google Cloud, enable **Maps JavaScript API** and create an **API key** (restrict to your site HTTP referrers).
+2. Local: put `VITE_GOOGLE_MAPS_API_KEY=...` in `fe/.env.local`, restart Vite.
+3. Prod: add the same key to `.env.prod` as `VITE_GOOGLE_MAPS_API_KEY` (baked into the web image at build time), then redeploy.
+4. Without a key, Map still works as a schematic preview and each café has **Open in Google Maps**.
 | `SMTP_HOST` | empty (reset links are logged) |
 | `SMTP_PORT` | `587` |
 | `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Gmail address + [app password](https://myaccount.google.com/apppasswords) |

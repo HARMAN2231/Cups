@@ -4,6 +4,7 @@ import { api, type Cafe, type PassSummary } from "../api";
 import { Notice, PageHeader, primaryButtonClass, SubmitButton } from "../components/ui";
 import { formatCups } from "../lib/format";
 import { distanceMeters, formatDistance } from "../lib/geo";
+import { googleMapsSearchUrl } from "../lib/google-maps";
 import { readNotice } from "../lib/notices";
 import { redeemBlock } from "../lib/pass";
 
@@ -75,6 +76,16 @@ export function CafeDetailPage() {
             </div>
           </div>
           <p className="text-body text-text-secondary">{cafe.description}</p>
+          {cafe.lat != null && cafe.lng != null ? (
+            <a
+              href={googleMapsSearchUrl(cafe.lat, cafe.lng, cafe.name)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex text-body-small font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              Open in Google Maps →
+            </a>
+          ) : null}
           {pass.active && !block ? (
             <form onSubmit={onRedeem} className="lg:max-w-md">
               <SubmitButton pending={pending} pendingLabel="Creating code">

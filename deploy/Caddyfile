@@ -1,3 +1,18 @@
+# Hostname gets automatic HTTPS (Let's Encrypt). Direct IP stays on HTTP.
+cups.52.87.115.155.nip.io {
+	encode gzip
+
+	handle /api* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
+
 :80 {
 	encode gzip
 
