@@ -348,7 +348,24 @@ func (s *Server) activity(w http.ResponseWriter, r *http.Request) {
 	if user == nil {
 		return
 	}
-	items, err := s.store.ListActivity(r.Context(), user.ID)
+	q := store.ActivityQuery{
+		Date: strings.TrimSpace(r.URL.Query().Get("date")),
+		From: strings.TrimSpace(r.URL.Query().Get("from")),
+		To:   strings.TrimSpace(r.URL.Query().Get("to")),
+	}
+	if q.Date != "" && !isIstDate(q.Date) {
+		writeError(w, http.StatusBadRequest, "invalid date")
+		return
+	}
+	if q.From != "" && !isIstDate(q.From) {
+		writeError(w, http.StatusBadRequest, "invalid from")
+		return
+	}
+	if q.To != "" && !isIstDate(q.To) {
+		writeError(w, http.StatusBadRequest, "invalid to")
+		return
+	}
+	items, err := s.store.ListActivity(r.Context(), user.ID, q)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "server error")
 		return
@@ -356,7 +373,14 @@ func (s *Server) activity(w http.ResponseWriter, r *http.Request) {
 	if items == nil {
 		items = []store.ActivityItem{}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"activity": items})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"activity": items,
+		"query": map[string]any{
+			"date": q.Date,
+			"from": q.From,
+			"to":   q.To,
+		},
+	})
 }
 
 func (s *Server) createCode(w http.ResponseWriter, r *http.Request) {
@@ -508,6 +532,15 @@ func safeInternalPath(value, fallback string) string {
 		return fallback
 	}
 	return value
+}
+
+// isIstDate checks YYYY-MM-DD calendar dates used for redemption days.
+func isIstDate(value string) bool {
+	if len(value) != 10 || value[4] != '-' || value[7] != '-' {
+		return false
+	}
+	_, err := time.Parse("2006-01-02", value)
+	return err == nil
 }
 
 func deskResult(key string) map[string]any {

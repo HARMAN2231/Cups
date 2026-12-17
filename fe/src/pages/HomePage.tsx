@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { api, type Cafe, type PassSummary } from "../api";
+import { api, type ActivityItem, type Cafe, type PassSummary } from "../api";
 import { useAuth } from "../auth";
 import { CityFilter } from "../components/city-filter";
 import { MapPreview } from "../components/map-panel";
@@ -16,8 +16,6 @@ import {
 } from "../lib/pass";
 import { ScrollReveal, ScrollStagger, staggerItem } from "../premium/ScrollReveal";
 import { PAGE_THEMES } from "../premium/themes";
-
-type ActivityItem = { id: string; istDate: string; createdAt: number; cupTenths: number; cafeName: string };
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -75,6 +73,9 @@ export function HomePage() {
   const [cafes, setCafes] = useState<Cafe[]>([]);
   const [pass, setPass] = useState<PassSummary | null>(null);
   const [activity, setActivity] = useState<ActivityItem[]>([]);
+  const [selectedDate, setSelectedDate] = useState(istToday);
+  const [dayCoffees, setDayCoffees] = useState<ActivityItem[]>([]);
+  const [dayLoading, setDayLoading] = useState(false);
 
   useEffect(() => {
     void (async () => {
@@ -90,6 +91,22 @@ export function HomePage() {
       setActivity(actRes.activity);
     })();
   }, [city]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setDayLoading(true);
+    void api
+      .activity({ date: selectedDate })
+      .then((res) => {
+        if (!cancelled) setDayCoffees(res.activity);
+      })
+      .finally(() => {
+        if (!cancelled) setDayLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDate]);
 
   const selected = city && cities.includes(city) ? city : "all";
   const origin = useMemo(() => {
@@ -108,11 +125,11 @@ export function HomePage() {
     });
   }, [cafes, origin]);
 
-  const lastCoffee = activity[0] ?? null;
   const recentVisits = activity.slice(0, 4);
   const redeemedDates = useMemo(() => new Set(activity.map((a) => a.istDate)), [activity]);
   const week = weekStrip(redeemedDates);
   const weekRedeemed = week.filter((d) => d.redeemed).length;
+  const selectedDay = week.find((d) => d.key === selectedDate) ?? null;
 
   const favoriteCafes = useMemo(() => {
     const counts = new Map<string, number>();
@@ -192,45 +209,98 @@ export function HomePage() {
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-10">
         <div className="space-y-7">
           <section className="space-y-3">
-            <h2 className="text-h3 text-cream-deep">Your week</h2>
-            <ScrollStagger className="city-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible">
-              {week.map((day) => (
-                <motion.div
-                  key={day.key}
-                  variants={staggerItem}
-                  className={`flex min-w-[52px] flex-col items-center rounded-[14px] border px-2 py-2 lg:min-w-[64px] ${
-                    day.isToday ? "border-accent bg-accent/15" : "border-border/60 bg-surface-muted"
-                  }`}
-                >
-                  <span className="text-[11px] text-text-secondary">{day.label}</span>
-                  <span className="text-body font-semibold text-cream-deep">{day.day}</span>
-                  <span className="mt-1 text-[12px] text-accent">
-                    {day.redeemed ? "✓" : day.past ? "·" : day.isToday ? "○" : ""}
-                  </span>
-                </motion.div>
-              ))}
+            <div className="flex items-end justify-between gap-3">
+              <h2 className="text-h3 text-cream-deep">Your week</h2>
+              <p className="text-body-small text-text-secondary">Tap a date</p>
+            </div>
+            <ScrollStagger className="flex flex-wrap gap-2">
+              {week.map((day) => {
+                const active = day.key === selectedDate;
+                return (
+                  <motion.div key={day.key} variants={staggerItem} className="min-w-[48px] flex-1 sm:min-w-[56px] sm:flex-none">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDate(day.key)}
+                      aria-pressed={active}
+                      className={`flex w-full flex-col items-center rounded-[14px] border px-2 py-2 transition-colors ${
+                        active
+                          ? "border-accent bg-accent/20"
+                          : day.isToday
+                            ? "border-accent/50 bg-accent/10"
+                            : "border-border/60 bg-surface-muted hover:border-accent/40"
+                      }`}
+                    >
+                      <span className="text-[11px] text-text-secondary">{day.label}</span>
+                      <span className="text-body font-semibold text-cream-deep">{day.day}</span>
+                      <span className="mt-1 text-[12px] text-accent">
+                        {day.redeemed ? "✓" : day.past ? "·" : day.isToday ? "○" : ""}
+                      </span>
+                    </button>
+                  </motion.div>
+                );
+              })}
             </ScrollStagger>
-          </section>
 
-          {lastCoffee ? (
-            <ScrollReveal>
-              <SurfaceCard className="space-y-1">
-                <p className="text-label uppercase tracking-[0.08em] text-text-secondary">Your last coffee</p>
-                <p className="text-h3 text-cream-deep">{lastCoffee.cafeName}</p>
-                <p className="text-body-small text-text-secondary">
-                  {formatCups(lastCoffee.cupTenths / 10)} cups · {formatIstDate(lastCoffee.istDate)}
-                </p>
-              </SurfaceCard>
-            </ScrollReveal>
-          ) : (
-            <ScrollReveal>
-              <SurfaceCard className="space-y-1">
-                <p className="text-label uppercase tracking-[0.08em] text-text-secondary">Your last coffee</p>
-                <p className="text-h3 text-cream-deep">No visits yet</p>
-                <p className="text-body-small text-text-secondary">Redeem your first cup and it will show up here.</p>
-              </SurfaceCard>
-            </ScrollReveal>
-          )}
+            <SurfaceCard className="space-y-3">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-label uppercase tracking-[0.08em] text-text-secondary">
+                    {selectedDay?.isToday ? "Today" : "Selected day"}
+                  </p>
+                  <p className="mt-1 text-h3 text-cream-deep">{formatIstDate(selectedDate)}</p>
+                </div>
+                <Link to="/activity" className="text-body-small font-semibold text-accent">
+                  Full history
+                </Link>
+              </div>
+
+              {dayLoading ? (
+                <p className="text-body-small text-text-secondary">Loading…</p>
+              ) : dayCoffees.length === 0 ? (
+                <div className="flex gap-0 overflow-hidden rounded-[16px] border border-border/40 bg-surface-muted/60">
+                  <img
+                    src="/images/coffees/latte.jpg"
+                    alt=""
+                    className="h-[96px] w-[96px] shrink-0 object-cover"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col justify-center space-y-1 p-3.5">
+                    <p className="text-h3 text-cream-deep">No coffee this day</p>
+                    <p className="text-body-small text-text-secondary">
+                      {selectedDay?.isToday
+                        ? "Redeem today’s cup and it will show up here."
+                        : selectedDay?.past
+                          ? "No redemption was recorded for this date."
+                          : "This day is still ahead on your pass."}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <ul className="space-y-2">
+                  {dayCoffees.map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        to={`/cafes/${item.cafeId}`}
+                        className="flex overflow-hidden rounded-[16px] border border-border/50 bg-surface-muted transition-colors hover:border-accent/40"
+                      >
+                        <img
+                          src={item.coverImage || "/images/coffees/cappuccino.jpg"}
+                          alt=""
+                          className="h-[96px] w-[96px] shrink-0 object-cover"
+                        />
+                        <div className="flex min-w-0 flex-1 flex-col justify-center space-y-1 p-3.5">
+                          <p className="text-label text-accent">Redeemed</p>
+                          <p className="truncate text-h3 text-cream-deep">{item.cafeName}</p>
+                          <p className="text-body-small text-text-secondary">
+                            {formatCups(item.cupTenths / 10)} cups · {formatIstDate(item.istDate)}
+                          </p>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SurfaceCard>
+          </section>
 
           {recentVisits.length > 1 ? (
             <section className="space-y-3">
@@ -282,31 +352,46 @@ export function HomePage() {
           ) : null}
 
           <section className="space-y-3">
-            <h2 className="text-h3 text-cream-deep">Offers for you</h2>
-            <ScrollStagger className="grid gap-3 sm:grid-cols-3">
+            <h2 className="text-h3 text-cream-deep">Offers near you</h2>
+            <ScrollStagger className="grid grid-cols-2 gap-3">
               <motion.div variants={staggerItem}>
-                <Link to="/plans" className="block rounded-[18px] border border-border/60 bg-surface-muted p-4">
-                  <p className="text-label text-accent">30 cups</p>
-                  <p className="mt-2 text-h3 text-cream-deep">{formatPaise(PASS_PRICE_PAISE)}</p>
-                  <p className="mt-1 text-body-small text-text-secondary">Valid 30 days</p>
+                <Link
+                  to="/plans"
+                  className="block overflow-hidden rounded-[18px] border border-border/60 bg-surface-muted"
+                >
+                  <img
+                    src="/images/coffees/iced-latte.jpg"
+                    alt=""
+                    className="aspect-square w-full object-cover"
+                  />
+                  <div className="space-y-0.5 p-3">
+                    <p className="text-label text-accent">30 cups</p>
+                    <p className="text-h3 text-cream-deep">{formatPaise(PASS_PRICE_PAISE)}</p>
+                    <p className="text-body-small text-text-secondary">Valid 30 days</p>
+                  </div>
                 </Link>
               </motion.div>
               <motion.div variants={staggerItem}>
-                <Link to="/plans" className="block rounded-[18px] border border-border/60 bg-surface-muted p-4">
-                  <p className="text-label text-accent">Yearly plan</p>
-                  <p className="mt-2 text-h3 text-cream-deep">{formatPaise(YEARLY_PASS_PAISE)}</p>
-                  <p className="mt-1 text-body-small text-text-secondary">360 cups</p>
+                <Link
+                  to="/plans"
+                  className="block overflow-hidden rounded-[18px] border border-border/60 bg-surface-muted"
+                >
+                  <img
+                    src="/images/coffees/cold-brew.jpg"
+                    alt=""
+                    className="aspect-square w-full object-cover"
+                  />
+                  <div className="space-y-0.5 p-3">
+                    <p className="text-label text-accent">Yearly</p>
+                    <p className="text-h3 text-cream-deep">{formatPaise(YEARLY_PASS_PAISE)}</p>
+                    <p className="text-body-small text-text-secondary">360 cups</p>
+                  </div>
                 </Link>
-              </motion.div>
-              <motion.div
-                variants={staggerItem}
-                className="rounded-[18px] border border-dashed border-border/60 bg-surface/40 p-4"
-              >
-                <p className="text-label text-text-secondary">Pay at café</p>
-                <p className="mt-2 text-h3 text-cream-deep">{formatRupees(DAILY_HABIT_RUPEES)}</p>
-                <p className="mt-1 text-body-small text-text-secondary">per cup without a pass</p>
               </motion.div>
             </ScrollStagger>
+            <p className="text-body-small text-text-secondary">
+              Or pay at café · {formatRupees(DAILY_HABIT_RUPEES)} / cup without a pass
+            </p>
           </section>
 
           {!pass.active ? (
@@ -328,20 +413,24 @@ export function HomePage() {
           {newlyOpened.length > 0 ? (
             <section className="space-y-3">
               <h2 className="text-h3 text-cream-deep">Newly opened near you</h2>
-              <ScrollStagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <ScrollStagger key={selected} className="grid gap-2.5">
                 {newlyOpened.map(({ cafe, meters }) => (
                   <motion.div key={cafe.id} variants={staggerItem}>
-                    <Link to={`/cafes/${cafe.id}`} className="media-card block">
-                      <div className="relative aspect-[16/9]">
-                        <img src={cafe.coverImage} alt="" className="absolute inset-0" />
-                        <div className="img-shade" />
-                        <div className="absolute inset-x-0 bottom-0 z-[1] space-y-1 p-4">
-                          <p className="text-label text-accent">New</p>
-                          <p className="text-h3 text-cream-deep">{cafe.name}</p>
-                          <p className="text-body-small text-text-secondary">
-                            {meters != null ? formatDistance(meters) : cafe.shortAddress}
-                          </p>
-                        </div>
+                    <Link
+                      to={`/cafes/${cafe.id}`}
+                      className="flex overflow-hidden rounded-[18px] border border-border/60 bg-surface-muted"
+                    >
+                      <img
+                        src={cafe.coverImage}
+                        alt=""
+                        className="h-[88px] w-[88px] shrink-0 object-cover"
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3.5 py-2.5">
+                        <p className="text-label text-accent">New</p>
+                        <p className="truncate text-h3 text-cream-deep">{cafe.name}</p>
+                        <p className="truncate text-body-small text-text-secondary">
+                          {meters != null ? formatDistance(meters) : cafe.shortAddress}
+                        </p>
                       </div>
                     </Link>
                   </motion.div>
@@ -361,7 +450,27 @@ export function HomePage() {
                   Open map
                 </Link>
               </div>
-              <MapPreview cafes={mapCafes.map((c) => c.cafe)} origin={origin} />
+              {selected !== "all" ? (
+                <MapPreview cafes={mapCafes.map((c) => c.cafe)} origin={origin} />
+              ) : (
+                <div className="space-y-3 rounded-[22px] border border-border/60 bg-surface-muted px-4 py-5">
+                  <p className="text-h3 text-cream-deep">Pick a city for the map</p>
+                  <p className="text-body-small text-text-secondary">
+                    All-cities view mixes partners across India. Choose a city above, or open the map.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {cities.slice(0, 8).map((c) => (
+                      <Link
+                        key={c}
+                        to={`/home?city=${encodeURIComponent(c)}`}
+                        className="rounded-[12px] border border-border bg-surface px-3 py-2 text-[13px] font-semibold text-cream-deep hover:border-accent/50"
+                      >
+                        {c}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
           </ScrollReveal>
         </div>

@@ -29,7 +29,7 @@ export function ScrollReveal({ children, className = "", delay = 0, y = 28 }: Sc
   );
 }
 
-/** Stagger children on scroll — wrap a list. */
+/** Stagger children on scroll — wrap a list. Remount with `key` when the list is filtered. */
 export function ScrollStagger({
   children,
   className = "",
@@ -49,8 +49,7 @@ export function ScrollStagger({
     <motion.div
       className={className}
       initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.15 }}
+      animate="show"
       variants={{
         hidden: {},
         show: { transition: { staggerChildren: stagger } },

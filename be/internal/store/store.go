@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sort"
 	"time"
 
@@ -569,13 +570,33 @@ func (s *Store) CreateSubscription(ctx context.Context, userID string, now time.
 	return err
 }
 
-func (s *Store) ListActivity(ctx context.Context, userID string) ([]ActivityItem, error) {
-	rows, err := s.pool.Query(ctx, `
-		SELECT r.id, r.ist_date, r.created_at, r.cup_tenths, c.name
+func (s *Store) ListActivity(ctx context.Context, userID string, q ActivityQuery) ([]ActivityItem, error) {
+	sql := `
+		SELECT r.id, r.ist_date, r.created_at, r.cup_tenths, c.id, c.name, c.cover_image
 		FROM redemptions r
 		INNER JOIN cafes c ON c.id = r.cafe_id
-		WHERE r.user_id=$1
-		ORDER BY r.created_at DESC`, userID)
+		WHERE r.user_id=$1`
+	args := []any{userID}
+	n := 2
+	if q.Date != "" {
+		sql += fmt.Sprintf(" AND r.ist_date=$%d", n)
+		args = append(args, q.Date)
+		n++
+	} else {
+		if q.From != "" {
+			sql += fmt.Sprintf(" AND r.ist_date>=$%d", n)
+			args = append(args, q.From)
+			n++
+		}
+		if q.To != "" {
+			sql += fmt.Sprintf(" AND r.ist_date<=$%d", n)
+			args = append(args, q.To)
+			n++
+		}
+	}
+	sql += " ORDER BY r.created_at DESC"
+
+	rows, err := s.pool.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -583,7 +604,7 @@ func (s *Store) ListActivity(ctx context.Context, userID string) ([]ActivityItem
 	var out []ActivityItem
 	for rows.Next() {
 		var a ActivityItem
-		if err := rows.Scan(&a.ID, &a.IstDate, &a.CreatedAt, &a.CupTenths, &a.CafeName); err != nil {
+		if err := rows.Scan(&a.ID, &a.IstDate, &a.CreatedAt, &a.CupTenths, &a.CafeID, &a.CafeName, &a.CoverImage); err != nil {
 			return nil, err
 		}
 		out = append(out, a)

@@ -106,11 +106,18 @@ export function CafeDetailPage() {
               {formatCups(cafe.cupTenths / 10)} cups per visit on this partner counter.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {menu.map((item) => (
-                <article key={item.id || item.name} className="overflow-hidden rounded-[16px] border border-border/50 bg-surface-muted">
-                  <img src={item.image || cafe.coverImage} alt="" className="aspect-square w-full object-cover" />
-                  <div className="space-y-1 p-3">
+                <article
+                  key={item.id || item.name}
+                  className="flex overflow-hidden rounded-[16px] border border-border/50 bg-surface-muted sm:block"
+                >
+                  <img
+                    src={item.image || cafe.coverImage}
+                    alt=""
+                    className="h-[76px] w-[76px] shrink-0 object-cover sm:aspect-square sm:h-auto sm:w-full"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col justify-center space-y-1 px-3 py-2.5 sm:p-3">
                     <p className="text-body-small font-semibold text-cream-deep">{item.name}</p>
                     {item.tag ? <p className="text-[11px] font-semibold text-accent">{tagLabel(item.tag)}</p> : null}
                   </div>

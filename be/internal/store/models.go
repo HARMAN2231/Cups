@@ -74,11 +74,19 @@ type Redemption struct {
 }
 
 type ActivityItem struct {
-	ID        string `json:"id"`
-	IstDate   string `json:"istDate"`
-	CreatedAt int64  `json:"createdAt"`
-	CupTenths int    `json:"cupTenths"`
-	CafeName  string `json:"cafeName"`
+	ID         string `json:"id"`
+	IstDate    string `json:"istDate"`
+	CreatedAt  int64  `json:"createdAt"`
+	CupTenths  int    `json:"cupTenths"`
+	CafeID     string `json:"cafeId"`
+	CafeName   string `json:"cafeName"`
+	CoverImage string `json:"coverImage"`
+}
+
+type ActivityQuery struct {
+	Date string // exact IST date YYYY-MM-DD
+	From string // inclusive IST date
+	To   string // inclusive IST date
 }
 
 type PassSummary struct {

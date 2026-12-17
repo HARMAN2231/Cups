@@ -77,6 +77,16 @@ export type DeskResult = {
   body: string;
 };
 
+export type ActivityItem = {
+  id: string;
+  istDate: string;
+  createdAt: number;
+  cupTenths: number;
+  cafeId: string;
+  cafeName: string;
+  coverImage: string;
+};
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     credentials: "include",
@@ -129,10 +139,17 @@ export const api = {
       };
     }>("/api/pass"),
   checkout: () => request<{ redirect: string }>("/api/pass/checkout", { method: "POST" }),
-  activity: () =>
-    request<{
-      activity: { id: string; istDate: string; createdAt: number; cupTenths: number; cafeName: string }[];
-    }>("/api/activity"),
+  activity: (opts?: { date?: string; from?: string; to?: string }) => {
+    const q = new URLSearchParams();
+    if (opts?.date) q.set("date", opts.date);
+    if (opts?.from) q.set("from", opts.from);
+    if (opts?.to) q.set("to", opts.to);
+    const qs = q.toString();
+    return request<{
+      activity: ActivityItem[];
+      query?: { date?: string; from?: string; to?: string };
+    }>(`/api/activity${qs ? `?${qs}` : ""}`);
+  },
   createCode: (body: { cafeId: string; returnTo: string }) =>
     request<{ redirect: string }>("/api/codes", { method: "POST", body: JSON.stringify(body) }),
   getCode: (id: string) =>

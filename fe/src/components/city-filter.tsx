@@ -21,7 +21,7 @@ export function CityFilter({
     <div className="space-y-2">
       <p className="text-label uppercase tracking-[0.08em] text-text-secondary">City</p>
       <div
-        className="city-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pt-0.5"
+        className="flex flex-wrap gap-2"
         role="listbox"
         aria-label="Filter by city"
       >
@@ -37,8 +37,8 @@ export function CityFilter({
               onClick={() => select(city)}
               className={
                 selected
-                  ? "shrink-0 snap-start rounded-[12px] bg-accent px-4 py-2.5 text-[14px] font-semibold text-white"
-                  : "shrink-0 snap-start rounded-[12px] border border-border bg-surface-muted px-4 py-2.5 text-[14px] font-semibold text-text-primary transition-colors duration-200 hover:border-accent/60"
+                  ? "rounded-[12px] bg-accent px-3.5 py-2 text-[13px] font-semibold text-white sm:px-4 sm:py-2.5 sm:text-[14px]"
+                  : "rounded-[12px] border border-border bg-surface-muted px-3.5 py-2 text-[13px] font-semibold text-text-primary transition-colors duration-200 hover:border-accent/60 sm:px-4 sm:py-2.5 sm:text-[14px]"
               }
             >
               {label}

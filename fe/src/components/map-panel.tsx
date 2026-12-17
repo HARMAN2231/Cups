@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Cafe } from "../api";
-import { googleMapsSearchUrl, loadGoogleMaps, mapsEnabled } from "../lib/google-maps";
+import { loadGoogleMaps, mapsEnabled } from "../lib/google-maps";
 
 type Point = { lat: number; lng: number };
 
@@ -25,7 +25,9 @@ export function MapPreview({
   tall?: boolean;
 }) {
   const shellClass = `relative overflow-hidden rounded-[22px] border border-border/60 bg-[#1f1712] ${
-    tall ? "min-h-[360px] aspect-[3/4] lg:aspect-auto lg:min-h-[520px]" : "aspect-[16/10]"
+    tall
+      ? "h-[min(42vh,380px)] min-h-[240px] w-full lg:h-[min(70vh,560px)]"
+      : "aspect-[16/10] max-h-[280px]"
   }`;
 
   if (mapsEnabled()) {
@@ -36,7 +38,7 @@ export function MapPreview({
     );
   }
 
-  return <SchematicMap cafes={cafes} origin={origin} className={shellClass} showHint />;
+  return <SchematicMap cafes={cafes} origin={origin} className={shellClass} />;
 }
 
 function GoogleCafeMap({
@@ -151,7 +153,7 @@ function GoogleCafeMap({
   }
 
   if (failed) {
-    return <SchematicMap cafes={cafes} origin={origin} className={className} showHint />;
+    return <SchematicMap cafes={cafes} origin={origin} className={className} />;
   }
 
   return <div ref={hostRef} className={className} />;
@@ -161,12 +163,10 @@ function SchematicMap({
   cafes,
   origin,
   className = "",
-  showHint = false,
 }: {
   cafes: Cafe[];
   origin: Point | null;
   className?: string;
-  showHint?: boolean;
 }) {
   const points = cafes.filter((c) => c.lat != null && c.lng != null);
   if (points.length === 0) {
@@ -206,11 +206,6 @@ function SchematicMap({
           backgroundSize: "28px 28px",
         }}
       />
-      {showHint ? (
-        <p className="absolute left-3 top-3 z-[4] max-w-[220px] rounded-[10px] bg-black/55 px-2 py-1 text-[11px] text-text-secondary">
-          Set VITE_GOOGLE_MAPS_API_KEY for live Google Maps
-        </p>
-      ) : null}
       {origin ? (
         <span
           className="absolute z-[2] size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#4da3ff] shadow-[0_0_0_6px_rgba(77,163,255,0.25)]"
@@ -224,23 +219,17 @@ function SchematicMap({
           to={`/cafes/${cafe.id}`}
           className="absolute z-[3] -translate-x-1/2 -translate-y-full"
           style={pos(cafe.lat!, cafe.lng!)}
+          title={cafe.name}
         >
-          <span className="block whitespace-nowrap rounded-[10px] bg-accent px-2 py-1 text-[11px] font-semibold text-white shadow-card">
-            {cafe.name.split(" ")[0]}
+          <span className="block max-w-[7.5rem] truncate rounded-[10px] bg-accent px-2 py-1 text-[11px] font-semibold text-white shadow-card">
+            {cafe.name}
           </span>
           <span className="mx-auto mt-0.5 block size-0 border-x-[6px] border-t-[8px] border-x-transparent border-t-accent" />
         </Link>
       ))}
-      {points[0] ? (
-        <a
-          href={googleMapsSearchUrl(points[0].lat!, points[0].lng!, points[0].name)}
-          target="_blank"
-          rel="noreferrer"
-          className="absolute bottom-3 right-3 z-[4] rounded-[10px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-white"
-        >
-          Open in Google Maps
-        </a>
-      ) : null}
+      <p className="absolute bottom-3 left-3 z-[4] rounded-[10px] bg-black/55 px-2.5 py-1 text-[11px] text-text-secondary">
+        {points.length} café{points.length === 1 ? "" : "s"}
+      </p>
     </div>
   );
 }
