@@ -179,6 +179,22 @@ h2,
   background: linear-gradient(180deg, transparent 40%, rgba(14, 6, 5, 0.75) 100%);
 }
 
+.city-scroll {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(157, 89, 53, 0.55) transparent;
+}
+
+.city-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.city-scroll::-webkit-scrollbar-thumb {
+  background: rgba(157, 89, 53, 0.55);
+  border-radius: 999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

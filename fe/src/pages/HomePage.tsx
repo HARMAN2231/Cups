@@ -1,0 +1,371 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { motion } from "motion/react";
+import { api, type Cafe, type PassSummary } from "../api";
+import { useAuth } from "../auth";
+import { CityFilter } from "../components/city-filter";
+import { MapPreview } from "../components/map-panel";
+import { PageHeader, primaryButtonClass, SurfaceCard } from "../components/ui";
+import { formatCups, formatIstDate, formatPaise, formatRupees } from "../lib/format";
+import { distanceMeters, formatDistance } from "../lib/geo";
+import {
+  DAILY_HABIT_RUPEES,
+  MAX_CUPS_PER_PASS,
+  PASS_PRICE_PAISE,
+  YEARLY_PASS_PAISE,
+} from "../lib/pass";
+import { ScrollReveal, ScrollStagger, staggerItem } from "../premium/ScrollReveal";
+import { PAGE_THEMES } from "../premium/themes";
+
+type ActivityItem = { id: string; istDate: string; createdAt: number; cupTenths: number; cafeName: string };
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function istToday() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function greetingForNow() {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false }).format(
+      new Date(),
+    ),
+  );
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function firstName(full: string) {
+  const part = full.trim().split(/\s+/)[0];
+  return part || "there";
+}
+
+function weekStrip(redeemedDates: Set<string>) {
+  const today = istToday();
+  const [y, m, d] = today.split("-").map(Number);
+  const base = new Date(Date.UTC(y, m - 1, d));
+  const days = [];
+  for (let i = -3; i <= 3; i++) {
+    const dt = new Date(base);
+    dt.setUTCDate(base.getUTCDate() + i);
+    const key = dt.toISOString().slice(0, 10);
+    days.push({
+      key,
+      label: WEEKDAYS[dt.getUTCDay()],
+      day: dt.getUTCDate(),
+      isToday: key === today,
+      redeemed: redeemedDates.has(key),
+      past: key < today,
+    });
+  }
+  return days;
+}
+
+export function HomePage() {
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const city = params.get("city") ?? "";
+  const [cities, setCities] = useState<string[]>([]);
+  const [cafes, setCafes] = useState<Cafe[]>([]);
+  const [pass, setPass] = useState<PassSummary | null>(null);
+  const [activity, setActivity] = useState<ActivityItem[]>([]);
+
+  useEffect(() => {
+    void (async () => {
+      const [cityRes, cafeRes, passRes, actRes] = await Promise.all([
+        api.listCities(),
+        api.listCafes(city || undefined),
+        api.getPass(),
+        api.activity(),
+      ]);
+      setCities(cityRes.cities);
+      setCafes(cafeRes.cafes);
+      setPass(passRes.pass);
+      setActivity(actRes.activity);
+    })();
+  }, [city]);
+
+  const selected = city && cities.includes(city) ? city : "all";
+  const origin = useMemo(() => {
+    const withCoords = cafes.filter((c) => c.lat != null && c.lng != null);
+    if (withCoords.length === 0) return null;
+    return { lat: withCoords[0].lat!, lng: withCoords[0].lng! };
+  }, [cafes]);
+
+  const cafesWithDist = useMemo(() => {
+    return cafes.map((c) => {
+      const meters =
+        origin && c.lat != null && c.lng != null
+          ? distanceMeters(origin, { lat: c.lat, lng: c.lng })
+          : null;
+      return { cafe: c, meters };
+    });
+  }, [cafes, origin]);
+
+  const lastCoffee = activity[0] ?? null;
+  const recentVisits = activity.slice(0, 4);
+  const redeemedDates = useMemo(() => new Set(activity.map((a) => a.istDate)), [activity]);
+  const week = weekStrip(redeemedDates);
+  const weekRedeemed = week.filter((d) => d.redeemed).length;
+
+  const favoriteCafes = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of activity) {
+      counts.set(item.cafeName, (counts.get(item.cafeName) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([name, visits]) => {
+        const match = cafes.find((c) => c.name === name);
+        return { name, visits, cafe: match ?? null };
+      });
+  }, [activity, cafes]);
+
+  const newlyOpened = cafesWithDist.filter((c) => c.cafe.isNew).slice(0, 3);
+  const mapCafes = cafesWithDist.slice(0, 6);
+
+  if (!pass || !user) return null;
+
+  const cupsUsed = Math.floor(pass.cupsUsed);
+  const cupsLeft = Math.max(0, MAX_CUPS_PER_PASS - cupsUsed);
+  const progressPct = Math.min(100, Math.round((cupsUsed / MAX_CUPS_PER_PASS) * 100));
+  const name = firstName(user.name);
+  const greet = greetingForNow();
+
+  const headline = pass.active
+    ? pass.redeemedToday
+      ? `${name}, today's cup is done`
+      : `${name}, today's cup is waiting`
+    : `${greet}, ${name}`;
+
+  const subtitle = pass.active
+    ? pass.redeemedToday
+      ? `${cupsLeft} cups left · ${pass.daysLeft} days on your pass`
+      : `${cupsUsed}/${MAX_CUPS_PER_PASS} used · redeem before midnight IST`
+    : "Subscribe once, redeem one cup a day at partner cafés.";
+
+  return (
+    <div className="space-y-8 lg:space-y-10">
+      <ScrollReveal y={16}>
+        <div className="hero-banner lg:aspect-[21/9]">
+          <img src={PAGE_THEMES.home.still} alt="" className="absolute inset-0 size-full object-cover" />
+          <div className="hero-banner-copy space-y-2">
+            <PageHeader eyebrow={greet} title={headline} subtitle={subtitle} />
+          </div>
+        </div>
+      </ScrollReveal>
+
+      {pass.active ? (
+        <ScrollReveal>
+          <SurfaceCard className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-label uppercase tracking-[0.08em] text-text-secondary">Your pass</p>
+                <p className="mt-1 text-h3 text-cream-deep">
+                  {cupsUsed}/{MAX_CUPS_PER_PASS} cups · {pass.daysLeft} days left
+                </p>
+              </div>
+              <p className="text-body-small text-accent">
+                {weekRedeemed} day{weekRedeemed === 1 ? "" : "s"} redeemed this week
+              </p>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
+              <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${progressPct}%` }} />
+            </div>
+          </SurfaceCard>
+        </ScrollReveal>
+      ) : null}
+
+      <ScrollReveal delay={0.04}>
+        <div className="w-full lg:max-w-md">
+          <CityFilter cities={cities} value={selected} basePath="/home" />
+        </div>
+      </ScrollReveal>
+
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-10">
+        <div className="space-y-7">
+          <section className="space-y-3">
+            <h2 className="text-h3 text-cream-deep">Your week</h2>
+            <ScrollStagger className="city-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible">
+              {week.map((day) => (
+                <motion.div
+                  key={day.key}
+                  variants={staggerItem}
+                  className={`flex min-w-[52px] flex-col items-center rounded-[14px] border px-2 py-2 lg:min-w-[64px] ${
+                    day.isToday ? "border-accent bg-accent/15" : "border-border/60 bg-surface-muted"
+                  }`}
+                >
+                  <span className="text-[11px] text-text-secondary">{day.label}</span>
+                  <span className="text-body font-semibold text-cream-deep">{day.day}</span>
+                  <span className="mt-1 text-[12px] text-accent">
+                    {day.redeemed ? "✓" : day.past ? "·" : day.isToday ? "○" : ""}
+                  </span>
+                </motion.div>
+              ))}
+            </ScrollStagger>
+          </section>
+
+          {lastCoffee ? (
+            <ScrollReveal>
+              <SurfaceCard className="space-y-1">
+                <p className="text-label uppercase tracking-[0.08em] text-text-secondary">Your last coffee</p>
+                <p className="text-h3 text-cream-deep">{lastCoffee.cafeName}</p>
+                <p className="text-body-small text-text-secondary">
+                  {formatCups(lastCoffee.cupTenths / 10)} cups · {formatIstDate(lastCoffee.istDate)}
+                </p>
+              </SurfaceCard>
+            </ScrollReveal>
+          ) : (
+            <ScrollReveal>
+              <SurfaceCard className="space-y-1">
+                <p className="text-label uppercase tracking-[0.08em] text-text-secondary">Your last coffee</p>
+                <p className="text-h3 text-cream-deep">No visits yet</p>
+                <p className="text-body-small text-text-secondary">Redeem your first cup and it will show up here.</p>
+              </SurfaceCard>
+            </ScrollReveal>
+          )}
+
+          {recentVisits.length > 1 ? (
+            <section className="space-y-3">
+              <div className="flex items-end justify-between gap-3">
+                <h2 className="text-h3 text-cream-deep">Recent visits</h2>
+                <Link to="/activity" className="text-body-small font-semibold text-accent">
+                  See all
+                </Link>
+              </div>
+              <ul className="space-y-2">
+                {recentVisits.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 rounded-[14px] border border-border/50 bg-surface-muted/70 px-3 py-2.5"
+                  >
+                    <span className="text-body-small font-semibold text-cream-deep">{item.cafeName}</span>
+                    <span className="shrink-0 text-[12px] text-text-secondary">{formatIstDate(item.istDate)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {favoriteCafes.length > 0 ? (
+            <section className="space-y-3">
+              <h2 className="text-h3 text-cream-deep">Your usual spots</h2>
+              <ScrollStagger className="grid gap-3 sm:grid-cols-3">
+                {favoriteCafes.map((fav) => (
+                  <motion.div key={fav.name} variants={staggerItem}>
+                    {fav.cafe ? (
+                      <Link
+                        to={`/cafes/${fav.cafe.id}`}
+                        className="block rounded-[18px] border border-border/60 bg-surface-muted p-4 transition-colors hover:border-accent/40"
+                      >
+                        <p className="text-label text-accent">{fav.visits} visit{fav.visits === 1 ? "" : "s"}</p>
+                        <p className="mt-2 text-h3 text-cream-deep">{fav.name}</p>
+                        <p className="mt-1 text-body-small text-text-secondary">{fav.cafe.shortAddress}</p>
+                      </Link>
+                    ) : (
+                      <div className="rounded-[18px] border border-border/60 bg-surface-muted p-4">
+                        <p className="text-label text-accent">{fav.visits} visit{fav.visits === 1 ? "" : "s"}</p>
+                        <p className="mt-2 text-h3 text-cream-deep">{fav.name}</p>
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+              </ScrollStagger>
+            </section>
+          ) : null}
+
+          <section className="space-y-3">
+            <h2 className="text-h3 text-cream-deep">Offers for you</h2>
+            <ScrollStagger className="grid gap-3 sm:grid-cols-3">
+              <motion.div variants={staggerItem}>
+                <Link to="/plans" className="block rounded-[18px] border border-border/60 bg-surface-muted p-4">
+                  <p className="text-label text-accent">30 cups</p>
+                  <p className="mt-2 text-h3 text-cream-deep">{formatPaise(PASS_PRICE_PAISE)}</p>
+                  <p className="mt-1 text-body-small text-text-secondary">Valid 30 days</p>
+                </Link>
+              </motion.div>
+              <motion.div variants={staggerItem}>
+                <Link to="/plans" className="block rounded-[18px] border border-border/60 bg-surface-muted p-4">
+                  <p className="text-label text-accent">Yearly plan</p>
+                  <p className="mt-2 text-h3 text-cream-deep">{formatPaise(YEARLY_PASS_PAISE)}</p>
+                  <p className="mt-1 text-body-small text-text-secondary">360 cups</p>
+                </Link>
+              </motion.div>
+              <motion.div
+                variants={staggerItem}
+                className="rounded-[18px] border border-dashed border-border/60 bg-surface/40 p-4"
+              >
+                <p className="text-label text-text-secondary">Pay at café</p>
+                <p className="mt-2 text-h3 text-cream-deep">{formatRupees(DAILY_HABIT_RUPEES)}</p>
+                <p className="mt-1 text-body-small text-text-secondary">per cup without a pass</p>
+              </motion.div>
+            </ScrollStagger>
+          </section>
+
+          {!pass.active ? (
+            <Link to="/plans" className={`${primaryButtonClass} lg:max-w-sm`}>
+              See plans
+            </Link>
+          ) : !pass.redeemedToday ? (
+            <Link to="/pass/pick" className={`${primaryButtonClass} lg:max-w-sm`}>
+              Redeem today&apos;s cup
+            </Link>
+          ) : (
+            <Link to="/map" className={`${primaryButtonClass} lg:max-w-sm`}>
+              Explore cafés nearby
+            </Link>
+          )}
+        </div>
+
+        <div className="space-y-7">
+          {newlyOpened.length > 0 ? (
+            <section className="space-y-3">
+              <h2 className="text-h3 text-cream-deep">Newly opened near you</h2>
+              <ScrollStagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {newlyOpened.map(({ cafe, meters }) => (
+                  <motion.div key={cafe.id} variants={staggerItem}>
+                    <Link to={`/cafes/${cafe.id}`} className="media-card block">
+                      <div className="relative aspect-[16/9]">
+                        <img src={cafe.coverImage} alt="" className="absolute inset-0" />
+                        <div className="img-shade" />
+                        <div className="absolute inset-x-0 bottom-0 z-[1] space-y-1 p-4">
+                          <p className="text-label text-accent">New</p>
+                          <p className="text-h3 text-cream-deep">{cafe.name}</p>
+                          <p className="text-body-small text-text-secondary">
+                            {meters != null ? formatDistance(meters) : cafe.shortAddress}
+                          </p>
+                        </div>
+                      </div>
+                    </Link>
+                  </motion.div>
+                ))}
+              </ScrollStagger>
+            </section>
+          ) : null}
+
+          <ScrollReveal>
+            <section className="space-y-3">
+              <div className="flex items-end justify-between gap-3">
+                <h2 className="text-h3 text-cream-deep">Cafés around you</h2>
+                <Link
+                  to={city ? `/map?city=${encodeURIComponent(city)}` : "/map"}
+                  className="text-body-small font-semibold text-accent"
+                >
+                  Open map
+                </Link>
+              </div>
+              <MapPreview cafes={mapCafes.map((c) => c.cafe)} origin={origin} />
+            </section>
+          </ScrollReveal>
+        </div>
+      </div>
+    </div>
+  );
+}

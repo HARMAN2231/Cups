@@ -13,26 +13,6 @@
   color: #0e0605;
 }
 
-.marketing-nav ul {
-  display: none;
-  gap: 1.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.marketing-nav a {
-  color: #5e3326;
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.marketing-nav a:hover,
-.marketing-nav a.is-active {
-  color: #0e0605;
-}
-
 .marketing-brand {
   display: inline-flex;
   align-items: center;
@@ -225,16 +205,148 @@
   line-height: 1.45;
 }
 
-@media (min-width: 720px) {
-  .marketing-nav ul {
-    display: flex;
-  }
+.coffee-types {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 
+.coffee-type-card {
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(203, 178, 153, 0.12);
+  background: #1a0f0c;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.coffee-type-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(157, 89, 53, 0.5);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.coffee-type-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center;
+}
+
+.coffee-type-card .copy {
+  padding: 0.95rem 1rem 1.1rem;
+}
+
+.coffee-type-card .tag {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c47a45;
+}
+
+.coffee-type-card h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.02rem;
+  color: #eae3d2;
+}
+
+.coffee-type-card p {
+  margin: 0;
+  color: #9d938d;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.fun-facts {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.fun-fact-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(203, 178, 153, 0.12);
+  background: linear-gradient(145deg, rgba(38, 22, 16, 0.95), rgba(20, 11, 8, 0.98));
+  padding: 1.15rem 1.2rem 1.2rem;
+}
+
+.fun-fact-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #c47a45, transparent);
+}
+
+.fun-fact-card .eyebrow {
+  margin: 0 0 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c47a45;
+}
+
+.fun-fact-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.08rem;
+  color: #eae3d2;
+}
+
+.fun-fact-card p {
+  margin: 0;
+  color: #9d938d;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.fun-fact-featured {
+  border-color: rgba(157, 89, 53, 0.35);
+  background: linear-gradient(135deg, rgba(157, 89, 53, 0.18), rgba(20, 11, 8, 0.96));
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.fun-fact-featured:hover,
+.fun-fact-featured:focus-visible {
+  border-color: rgba(196, 122, 69, 0.55);
+  outline: none;
+}
+
+.fun-fact-featured .hint {
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
+  color: #cbb299;
+}
+
+@media (min-width: 720px) {
   .marketing-grid {
     grid-template-columns: 1fr 1fr;
   }
 
   .marketing-steps {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .coffee-types {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .coffee-type-card img {
+    aspect-ratio: 3 / 4;
+  }
+
+  .fun-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fun-fact-featured {
+    grid-column: 1 / -1;
   }
 }

@@ -2,7 +2,13 @@ import { Outlet, Route, Routes } from "react-router-dom";
 import { GuestOnly, RequireCafe, RequireCustomer } from "./auth";
 import { CustomerFrame } from "./components/customer-frame";
 import { ActivityPage } from "./pages/ActivityPage";
-import { SignupPage } from "./pages/AuthPages";
+import {
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  SetupCafePage,
+  SetupProfilePage,
+  SignupPage,
+} from "./pages/AuthPages";
 import {
   CafeLoginPanel,
   CustomerLoginPanel,
@@ -13,12 +19,13 @@ import { CafeDeskPage, CafeProfilePage } from "./pages/CafeDeskPages";
 import { CafeDetailPage } from "./pages/CafeDetailPage";
 import { CafesPage } from "./pages/CafesPage";
 import { CodePage } from "./pages/CodePage";
+import { HomePage } from "./pages/HomePage";
+import { MapPage } from "./pages/MapPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { PassPage } from "./pages/PassPage";
+import { PlansPage } from "./pages/PlansPage";
 import { PassPickPage } from "./pages/PassPickPage";
 import { ProfilePage } from "./pages/ProfilePage";
-import { AboutPage } from "./pages/AboutPage";
-import { ContactPage } from "./pages/ContactPage";
+import { StoryAnchorRedirect } from "./components/story-sections";
 import { PrivacyPage, TermsPage } from "./pages/LegalPages";
 import { StartPage } from "./pages/StartPage";
 import { WelcomePage } from "./pages/WelcomePage";
@@ -61,6 +68,38 @@ export default function App() {
         }
       />
       <Route
+        path="/setup-profile"
+        element={
+          <GuestOnly>
+            <SetupProfilePage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        path="/setup-cafe"
+        element={
+          <GuestOnly>
+            <SetupCafePage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <GuestOnly>
+            <ForgotPasswordPage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        path="/reset-password"
+        element={
+          <GuestOnly>
+            <ResetPasswordPage />
+          </GuestOnly>
+        }
+      />
+      <Route
         path="/login"
         element={
           <GuestOnly>
@@ -73,15 +112,18 @@ export default function App() {
         <Route path="cafe" element={<CafeLoginPanel />} />
       </Route>
 
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/about" element={<StoryAnchorRedirect hash="#how-it-works" />} />
+      <Route path="/contact" element={<StoryAnchorRedirect hash="#contact" />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
 
       <Route element={<CustomerLayout />}>
+        <Route path="/home" element={<HomePage />} />
+        <Route path="/plans" element={<PlansPage />} />
+        <Route path="/map" element={<MapPage />} />
         <Route path="/cafes" element={<CafesPage />} />
         <Route path="/cafes/:id" element={<CafeDetailPage />} />
-        <Route path="/pass" element={<PassPage />} />
+        <Route path="/pass" element={<PlansPage />} />
         <Route path="/pass/pick" element={<PassPickPage />} />
         <Route path="/code/:id" element={<CodePage />} />
         <Route path="/activity" element={<ActivityPage />} />

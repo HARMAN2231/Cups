@@ -14,13 +14,13 @@ export function StartPage() {
     >
       <div className="space-y-3">
         <Link to="/signup" className={primaryButtonClass}>
-          Create customer account
+          Continue with Gmail
         </Link>
         <Link to="/login/customer" className={secondaryButtonClass}>
           Customer log in
         </Link>
         <Link to="/login/cafe" className={secondaryButtonClass}>
-          Cafe desk log in
+          Cafe desk · Gmail or email
         </Link>
       </div>
     </AuthShell>

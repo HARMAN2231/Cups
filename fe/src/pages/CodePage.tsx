@@ -54,14 +54,14 @@ export function CodePage() {
   if (status === "loading") return null;
   if (status === "missing") {
     return (
-      <div className="mx-auto max-w-[520px] space-y-4">
+      <div className="mx-auto max-w-[520px] space-y-4 lg:mx-0 lg:max-w-xl">
         <PageHeader title="Code not found" subtitle="This redemption code is unavailable." />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[520px] space-y-6">
+    <div className="mx-auto max-w-[520px] space-y-6 lg:mx-0 lg:max-w-xl">
       <PageHeader title="Show this code" subtitle="The cafe desk will confirm it at the counter." />
       {notice ? <Notice tone="warning" title={notice.title} body={notice.body} /> : null}
       {usable ? (

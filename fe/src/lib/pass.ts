@@ -1,6 +1,9 @@
-export const PASS_PRICE_PAISE = 299_900;
+export const PASS_PRICE_PAISE = 399_900;
+export const YEARLY_PASS_PAISE = 5_999_900;
+export const YEARLY_CUPS = 360;
 export const DAILY_HABIT_RUPEES = 280;
 export const MAX_CUPS_PER_PASS = 30;
+export const PAY_AT_CAFE_TOTAL = DAILY_HABIT_RUPEES * MAX_CUPS_PER_PASS;
 
 export type RedeemBlock = "inactive" | "daily_cap" | "pass_cap";
 

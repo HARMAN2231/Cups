@@ -1,26 +1,43 @@
 package store
 
 type Cafe struct {
-	ID           string `json:"id"`
-	Name         string `json:"name"`
-	ShortAddress string `json:"shortAddress"`
-	City         string `json:"city"`
-	Address      string `json:"address"`
-	Description  string `json:"description"`
-	OpeningHours string `json:"openingHours"`
-	CoverImage   string `json:"coverImage"`
-	PayoutPaise  int    `json:"payoutPaise"`
-	CupTenths    int    `json:"cupTenths"`
+	ID           string     `json:"id"`
+	Name         string     `json:"name"`
+	ShortAddress string     `json:"shortAddress"`
+	City         string     `json:"city"`
+	Address      string     `json:"address"`
+	Description  string     `json:"description"`
+	OpeningHours string     `json:"openingHours"`
+	CoverImage   string     `json:"coverImage"`
+	PayoutPaise  int        `json:"payoutPaise"`
+	CupTenths    int        `json:"cupTenths"`
+	Lat          *float64   `json:"lat,omitempty"`
+	Lng          *float64   `json:"lng,omitempty"`
+	IsNew        bool       `json:"isNew"`
+	Menu         []MenuItem `json:"menu,omitempty"`
+}
+
+type MenuItem struct {
+	ID        string `json:"id"`
+	CafeID    string `json:"cafeId"`
+	Name      string `json:"name"`
+	Tag       string `json:"tag"`
+	Image     string `json:"image"`
+	SortOrder int    `json:"sortOrder"`
 }
 
 type User struct {
-	ID           string  `json:"id"`
-	Email        string  `json:"email"`
-	PasswordHash string  `json:"-"`
-	Name         string  `json:"name"`
-	Phone        *string `json:"phone"`
-	Role         string  `json:"role"`
-	CafeID       *string `json:"cafeId"`
+	ID             string  `json:"id"`
+	Email          string  `json:"email"`
+	PasswordHash   string  `json:"-"`
+	Name           string  `json:"name"`
+	Phone          *string `json:"phone"`
+	Role           string  `json:"role"`
+	CafeID         *string `json:"cafeId"`
+	GoogleSub      *string `json:"-"`
+	PasswordSet    bool    `json:"-"`
+	EmailVerified  bool    `json:"-"`
+	SessionVersion int     `json:"-"`
 }
 
 type Subscription struct {

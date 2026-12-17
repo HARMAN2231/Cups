@@ -25,8 +25,10 @@ func main() {
 	}
 	defer pool.Close()
 
-	if err := db.Migrate(ctx, pool); err != nil {
-		log.Fatalf("migrate: %v", err)
+	// Schema changes are applied by `go run ./cmd/migrate` or `go run ./cmd/seed`
+	// (seed still migrates before inserting demo data). The API assumes the DB is ready.
+	if cfg.GoogleClientID == "" || cfg.GoogleClientSecret == "" {
+		log.Printf("gmail login disabled: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET")
 	}
 
 	handler := httpapi.New(cfg, store.New(pool))

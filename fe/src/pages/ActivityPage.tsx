@@ -13,7 +13,7 @@ export function ActivityPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-[520px] space-y-6">
+    <div className="mx-auto max-w-[520px] space-y-6 lg:mx-0 lg:max-w-2xl">
       <PageHeader title="Activity" subtitle="Your recent cafe visits." />
       {items.length === 0 ? (
         <SurfaceCard>

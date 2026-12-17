@@ -1,41 +1,12 @@
-import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
-import { OncePlayMedia } from "../premium/OncePlayMedia";
+import { ScrollToHash, StoryBlocks } from "../components/story-sections";
 import "./landing.css";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
 export function WelcomePage() {
-  const reduced = useReducedMotion();
-
   return (
     <main className="landing">
-      <motion.header
-        className="landing-topbar"
-        initial={reduced ? false : { opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease }}
-      >
-        <ul className="landing-top-links">
-          <li>
-            <Link to="/">Home</Link>
-          </li>
-          <li>
-            <Link to="/about">About</Link>
-          </li>
-          <li>
-            <Link to="/contact">Contact</Link>
-          </li>
-          <li>
-            <Link to="/start">Pass</Link>
-          </li>
-        </ul>
-
-        <div className="landing-search" aria-hidden="true">
-          <span>⌕</span>
-          <span>Search cafes, passes, cities</span>
-        </div>
-
+      <ScrollToHash />
+      <header className="landing-topbar landing-topbar--simple">
         <Link to="/" className="landing-brand-chip" aria-label="Cafe Pass home">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -56,85 +27,72 @@ export function WelcomePage() {
             <span>Brewing Co.</span>
           </div>
         </Link>
-      </motion.header>
+
+        <div className="landing-top-actions">
+          <Link to="/login" className="landing-top-link">
+            Log in
+          </Link>
+          <Link to="/start" className="landing-top-cta">
+            Get started
+          </Link>
+        </div>
+      </header>
 
       <section className="landing-hero">
-        <motion.div
-          className="landing-copy"
-          initial={reduced ? false : "hidden"}
-          animate="show"
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } },
-          }}
-        >
-          <motion.h1
-            className="landing-title"
-            variants={{
-              hidden: { opacity: 0, y: 24 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
-            }}
-          >
+        <div className="landing-copy">
+          <h1 className="landing-title">
             <span>Brewed</span>
             <span>With Care</span>
-          </motion.h1>
-          <motion.p
-            className="landing-lede"
-            variants={{
-              hidden: { opacity: 0, y: 16 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.55, ease } },
-            }}
-          >
-            Savor the layered notes of every roast. From bean to brew, crafted with care in every cup —
-            one pass across partner cafes.
-          </motion.p>
-          <motion.div
-            className="landing-actions"
-            variants={{
-              hidden: { opacity: 0, y: 14 },
-              show: { opacity: 1, y: 0, transition: { duration: 0.5, ease } },
-            }}
-          >
+          </h1>
+          <p className="landing-lede">
+            One monthly pass. One cup a day across partner cafés — espresso, latte, filter, cold brew, and
+            more. Scroll for drinks, facts, and how the pass works.
+          </p>
+          <div className="landing-actions">
             <Link to="/start" className="landing-btn landing-btn-primary">
               Get Started
             </Link>
             <Link to="/login" className="landing-btn landing-btn-secondary">
               Log In
             </Link>
-          </motion.div>
-          <motion.p
-            className="landing-trust"
-            variants={{
-              hidden: { opacity: 0 },
-              show: { opacity: 1, transition: { duration: 0.45, delay: 0.1 } },
-            }}
-          >
+          </div>
+          <p className="landing-trust">
             <span className="landing-trust-dots" aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
-            Trusted by daily coffee drinkers
-          </motion.p>
-        </motion.div>
+            Log in for your personal pass home
+          </p>
+        </div>
 
-        <motion.div
-          className="landing-visual relative"
-          initial={reduced ? false : { opacity: 0, scale: 0.96, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.75, ease, delay: 0.2 }}
-        >
+        <div className="landing-visual relative">
           <div className="landing-product-stack">
-            <OncePlayMedia
-              stillSrc="/images/home-hero.jpg"
-              gifSrc="/images/home-hero.gif"
+            <img
+              src="/images/home-hero.jpg"
               alt="A freshly poured latte in a white cup"
-              imgClassName="landing-product"
+              className="landing-product"
             />
           </div>
           <p className="landing-badge">Small batch. Big flavor.</p>
-        </motion.div>
+        </div>
       </section>
+
+      <div className="landing-story page-shade mx-auto w-full max-w-[920px] px-[clamp(1.15rem,4vw,2rem)] pb-10">
+        <StoryBlocks loginHref="/login" />
+      </div>
+
+      <footer className="landing-footer">
+        <nav className="landing-footer-links" aria-label="Page sections">
+          <Link to="/#coffees">Coffees</Link>
+          <Link to="/#how-it-works">About</Link>
+          <Link to="/#fun-facts">Fun facts</Link>
+          <Link to="/#contact">Contact</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </nav>
+        <p className="landing-footer-copy">© 2026 Cafe Pass · Brewing Co.</p>
+      </footer>
     </main>
   );
 }

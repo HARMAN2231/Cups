@@ -55,15 +55,15 @@ export function PassPickPage() {
   const selected = city && cities.includes(city) ? city : "all";
 
   return (
-    <div className="mx-auto max-w-[520px] space-y-6">
+    <div className="mx-auto max-w-[520px] space-y-6 lg:mx-0 lg:max-w-3xl">
       <PageHeader title="Choose a cafe" subtitle="Pick where you want to redeem today’s cup." />
       {notice ? <Notice tone="warning" title={notice.title} body={notice.body} /> : null}
       <CityFilter cities={cities} value={selected} basePath="/pass/pick" />
       <form onSubmit={onSubmit} className="space-y-4">
-        <ul className="space-y-3">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {cafes.map((cafe) => (
             <li key={cafe.id}>
-              <label className="flex cursor-pointer items-center gap-3 overflow-hidden rounded-[22px] border border-border/70 bg-surface/95 p-3 has-[:checked]:border-accent">
+              <label className="flex h-full cursor-pointer items-center gap-3 overflow-hidden rounded-[22px] border border-border/70 bg-surface/95 p-3 has-[:checked]:border-accent">
                 <img src={cafe.coverImage} alt="" className="size-16 shrink-0 rounded-[14px] object-cover" />
                 <input type="radio" name="cafeId" value={cafe.id} required className="mt-1" />
                 <span>

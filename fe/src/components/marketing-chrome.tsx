@@ -1,29 +1,10 @@
 import type { ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
-
-const nav = [
-  { to: "/", label: "Home", end: true },
-  { to: "/about", label: "About" },
-  { to: "/contact", label: "Contact" },
-  { to: "/start", label: "Pass" },
-];
+import { Link } from "react-router-dom";
 
 export function MarketingChrome({ children }: { children: ReactNode }) {
   return (
     <div className="marketing min-h-dvh">
       <header className="marketing-topbar">
-        <nav className="marketing-nav" aria-label="Marketing">
-          <ul>
-            {nav.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className={({ isActive }) => (isActive ? "is-active" : undefined)}>
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
         <Link to="/" className="marketing-brand" aria-label="Cafe Pass home">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -44,6 +25,18 @@ export function MarketingChrome({ children }: { children: ReactNode }) {
             <span>Brewing Co.</span>
           </div>
         </Link>
+
+        <div className="flex items-center gap-2">
+          <Link to="/login" className="text-[0.9rem] font-semibold text-[#5e3326] no-underline hover:text-[#0e0605]">
+            Log in
+          </Link>
+          <Link
+            to="/start"
+            className="inline-flex min-h-9 items-center rounded-full bg-[#5e3326] px-4 text-[0.88rem] font-semibold text-[#eae3d2] no-underline hover:bg-[#0e0605]"
+          >
+            Get started
+          </Link>
+        </div>
       </header>
 
       <div className="page-shade marketing-body">{children}</div>
@@ -57,8 +50,9 @@ export function MarketingChrome({ children }: { children: ReactNode }) {
             </p>
           </div>
           <div className="marketing-footer-links">
-            <Link to="/about">About</Link>
-            <Link to="/contact">Contact</Link>
+            <Link to="/#coffees">Coffees</Link>
+            <Link to="/#how-it-works">About</Link>
+            <Link to="/#contact">Contact</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
             <Link to="/start">Start a pass</Link>

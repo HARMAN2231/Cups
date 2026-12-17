@@ -26,20 +26,21 @@ export function CafesPage() {
 
   return (
     <div className="space-y-8">
-      <ScrollReveal>
-        <div className="hero-banner">
-          <img src={PAGE_THEMES.cafes} alt="" />
-          <div className="hero-banner-copy">
-            <PageHeader
-              eyebrow="Your local coffee guide"
-              title="Find Your Next Favourite Cafe"
-              subtitle="Good coffee, closer to you."
-            />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)] lg:items-end">
+        <ScrollReveal>
+          <div className="hero-banner lg:aspect-[21/9]">
+            <img src={PAGE_THEMES.cafes} alt="" />
+            <div className="hero-banner-copy">
+              <PageHeader
+                eyebrow="Your local coffee guide"
+                title="Find Your Next Favourite Cafe"
+                subtitle="Good coffee, closer to you."
+              />
+            </div>
           </div>
-        </div>
-      </ScrollReveal>
-
-      <CityFilter cities={cities} value={selected} />
+        </ScrollReveal>
+        <CityFilter cities={cities} value={selected} />
+      </div>
 
       {cafes.length === 0 ? (
         <SurfaceCard>
@@ -47,7 +48,7 @@ export function CafesPage() {
           <p className="mt-2 text-body text-text-secondary">Try another city or clear your filter.</p>
         </SurfaceCard>
       ) : (
-        <ScrollStagger className="grid gap-4 md:grid-cols-2">
+        <ScrollStagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {cafes.map((cafe) => (
             <motion.div key={cafe.id} variants={staggerItem}>
               <Link to={`/cafes/${cafe.id}`} className="media-card block transition-transform duration-200 ease-out hover:-translate-y-0.5">

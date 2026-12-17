@@ -24,7 +24,7 @@ export function ProfilePage() {
   if (!user || !pass) return null;
 
   return (
-    <div className="mx-auto max-w-[520px] space-y-6">
+    <div className="mx-auto max-w-[520px] space-y-6 lg:mx-0 lg:max-w-2xl">
       <PageHeader title="Profile" subtitle="Your Cafe Pass account." />
       <SurfaceCard className="space-y-4">
         <Row label="Name" value={user.name} />

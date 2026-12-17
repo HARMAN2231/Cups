@@ -50,9 +50,12 @@ export function useAuth() {
 
 export function GuestOnly({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return null;
   if (user?.role === "cafe") return <Navigate to="/cafe" replace />;
-  if (user?.role === "customer") return <Navigate to="/cafes" replace />;
+  if (user?.role === "customer") {
+    return <Navigate to={`/home${location.hash || ""}`} replace />;
+  }
   return children;
 }
 
@@ -69,6 +72,6 @@ export function RequireCafe({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login/cafe" replace />;
-  if (user.role !== "cafe" || !user.cafeId) return <Navigate to="/cafes" replace />;
+  if (user.role !== "cafe" || !user.cafeId) return <Navigate to="/home" replace />;
   return children;
 }

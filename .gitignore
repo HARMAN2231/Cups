@@ -24,3 +24,11 @@ data/
 
 # logs
 *.log
+
+# AWS deploy secrets / local tooling (same pattern as mr-trader)
+aws.keys
+oauth.json
+.venv-aws/
+deploy/*.pem
+deploy/ec2-connection.txt
+.env.prod

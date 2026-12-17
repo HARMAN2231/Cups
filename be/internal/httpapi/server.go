@@ -46,6 +46,12 @@ func New(cfg config.Config, st *store.Store) http.Handler {
 		api.Post("/auth/signup", s.signup)
 		api.Post("/auth/login", s.login)
 		api.Post("/auth/logout", s.logout)
+		api.Get("/auth/google/start", s.googleStart)
+		api.Get("/auth/google/callback", s.googleCallback)
+		api.Post("/auth/password/setup", s.setupPassword)
+		api.Post("/auth/cafe/setup", s.setupCafe)
+		api.Post("/auth/forgot", s.forgotPassword)
+		api.Post("/auth/reset", s.resetPassword)
 		api.Get("/me", s.me)
 
 		api.Get("/cafes", s.listCafes)
@@ -67,11 +73,18 @@ func New(cfg config.Config, st *store.Store) http.Handler {
 }
 
 func (s *Server) currentUser(r *http.Request) (*store.User, error) {
-	id := auth.ReadUserID(r, s.cfg.SessionSecret)
-	if id == "" {
+	id, version, ok := auth.ReadSession(r, s.cfg.SessionSecret)
+	if !ok {
 		return nil, nil
 	}
-	return s.store.GetUserByID(r.Context(), id)
+	user, err := s.store.GetUserByID(r.Context(), id)
+	if err != nil || user == nil {
+		return user, err
+	}
+	if user.SessionVersion != version {
+		return nil, nil
+	}
+	return user, nil
 }
 
 func (s *Server) requireRole(w http.ResponseWriter, r *http.Request, role string) *store.User {
@@ -113,11 +126,11 @@ func (s *Server) signup(w http.ResponseWriter, r *http.Request) {
 	}
 	fs := formState{FieldErrors: map[string]string{}}
 	name := strings.TrimSpace(body.Name)
-	email := strings.ToLower(strings.TrimSpace(body.Email))
+	email, emailOK := normalizeEmail(body.Email)
 	if len(name) < 2 || len(name) > 80 {
 		fs.FieldErrors["name"] = "Enter your full name."
 	}
-	if !strings.Contains(email, "@") || len(email) > 120 {
+	if !emailOK {
 		fs.FieldErrors["email"] = "Enter a valid email address."
 	}
 	phone := normalizeIndianMobile(body.Phone)
@@ -126,8 +139,8 @@ func (s *Server) signup(w http.ResponseWriter, r *http.Request) {
 	} else if phone == "" {
 		fs.FieldErrors["phone"] = "Enter a valid 10-digit mobile number."
 	}
-	if len(body.Password) < 8 {
-		fs.FieldErrors["password"] = "Use at least 8 characters."
+	if msg := passwordFieldError(body.Password); msg != "" {
+		fs.FieldErrors["password"] = msg
 	}
 	if len(fs.FieldErrors) > 0 {
 		writeJSON(w, http.StatusBadRequest, fs)
@@ -156,8 +169,8 @@ func (s *Server) signup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "server error")
 		return
 	}
-	auth.SetCookie(w, user.ID, s.cfg.SessionSecret, false)
-	writeJSON(w, http.StatusCreated, map[string]any{"user": publicUser(user), "redirect": "/cafes"})
+	auth.SetCookie(w, user.ID, s.cfg.SessionSecret, user.SessionVersion, s.cfg.CookieSecure)
+	writeJSON(w, http.StatusCreated, map[string]any{"user": publicUser(user), "redirect": "/home"})
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
@@ -171,8 +184,8 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	fs := formState{FieldErrors: map[string]string{}}
-	email := strings.ToLower(strings.TrimSpace(body.Email))
-	if !strings.Contains(email, "@") {
+	email, emailOK := normalizeEmail(body.Email)
+	if !emailOK {
 		fs.FieldErrors["email"] = "Enter a valid email address."
 	}
 	if strings.TrimSpace(body.Password) == "" {
@@ -192,11 +205,16 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "server error")
 		return
 	}
-	ok := user != nil &&
-		user.Role == role &&
-		(role == "customer" || (user.CafeID != nil && *user.CafeID != "")) &&
-		auth.VerifyPassword(body.Password, user.PasswordHash)
-	if !ok {
+	matchesRole := user != nil && user.Role == role
+	if matchesRole && role == "cafe" && (user.CafeID == nil || *user.CafeID == "") {
+		writeJSON(w, http.StatusUnauthorized, formState{FormError: "Continue with Gmail to finish setting up your cafe."})
+		return
+	}
+	if matchesRole && !user.PasswordSet {
+		writeJSON(w, http.StatusUnauthorized, formState{FormError: "Sign in with Gmail first, then finish setup."})
+		return
+	}
+	if !matchesRole || !auth.VerifyPassword(body.Password, user.PasswordHash) {
 		msg := "Those details do not match a customer account."
 		if role == "cafe" {
 			msg = "Those details do not match a cafe desk account."
@@ -204,8 +222,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusUnauthorized, formState{FormError: msg})
 		return
 	}
-	auth.SetCookie(w, user.ID, s.cfg.SessionSecret, false)
-	redirect := "/cafes"
+	auth.ClearSetupCookie(w, s.cfg.CookieSecure)
+	auth.SetCookie(w, user.ID, s.cfg.SessionSecret, user.SessionVersion, s.cfg.CookieSecure)
+	redirect := "/home"
 	if role == "cafe" {
 		redirect = "/cafe"
 	}
@@ -213,7 +232,8 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
-	auth.ClearCookie(w, false)
+	auth.ClearCookie(w, s.cfg.CookieSecure)
+	auth.ClearSetupCookie(w, s.cfg.CookieSecure)
 	writeJSON(w, http.StatusOK, map[string]string{"redirect": "/"})
 }
 
@@ -293,8 +313,11 @@ func (s *Server) pass(w http.ResponseWriter, r *http.Request) {
 		"pass": summary,
 		"pricing": map[string]any{
 			"passPricePaise":   domain.PassPricePaise,
+			"yearlyPassPaise":  domain.YearlyPassPaise,
+			"yearlyCups":       domain.YearlyCups,
 			"dailyHabitRupees": domain.DailyHabitRupees,
 			"maxCupsPerPass":   domain.MaxCupsPerPass,
+			"payAtCafeTotal":   domain.DailyHabitRupees * domain.MaxCupsPerPass,
 		},
 	})
 }
@@ -317,7 +340,7 @@ func (s *Server) checkout(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "server error")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"redirect": "/pass?subscribed=1"})
+	writeJSON(w, http.StatusOK, map[string]string{"redirect": "/plans?subscribed=1"})
 }
 
 func (s *Server) activity(w http.ResponseWriter, r *http.Request) {

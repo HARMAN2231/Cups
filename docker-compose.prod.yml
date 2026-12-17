@@ -1,0 +1,83 @@
+# Single-EC2 production stack (same pattern as mr-trader).
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Schema: migrate service (./cmd/migrate). Seed still migrates too, then upserts demo rows.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cups
+      POSTGRES_PASSWORD: cups
+      POSTGRES_DB: cups
+    volumes:
+      - cups_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cups -d cups"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    restart: "no"
+    entrypoint: ["/app/migrate"]
+    environment:
+      DATABASE_URL: postgres://cups:cups@db:5432/cups?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://cups:cups@db:5432/cups?sslmode=disable
+      SESSION_SECRET: ${SESSION_SECRET:-prod-cafe-pass-change-me}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URL: ${GOOGLE_REDIRECT_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      PORT: "8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  seed:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    restart: "no"
+    entrypoint: ["/app/seed"]
+    environment:
+      DATABASE_URL: postgres://cups:cups@db:5432/cups?sslmode=disable
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  cups_pg_data:

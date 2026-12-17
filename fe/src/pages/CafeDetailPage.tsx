@@ -1,10 +1,17 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, type Cafe, type PassSummary } from "../api";
-import { Notice, PageHeader, primaryButtonClass, SubmitButton, SurfaceCard } from "../components/ui";
+import { Notice, PageHeader, primaryButtonClass, SubmitButton } from "../components/ui";
 import { formatCups } from "../lib/format";
+import { distanceMeters, formatDistance } from "../lib/geo";
 import { readNotice } from "../lib/notices";
 import { redeemBlock } from "../lib/pass";
+
+function tagLabel(tag: string) {
+  if (tag === "best_seller") return "Best seller";
+  if (tag === "in_plan") return "In your plan";
+  return tag;
+}
 
 export function CafeDetailPage() {
   const { id = "" } = useParams();
@@ -23,6 +30,12 @@ export function CafeDetailPage() {
     })();
   }, [id]);
 
+  const distance = useMemo(() => {
+    if (!cafe?.lat || !cafe?.lng) return null;
+    // Approximate “you” as a nearby point for demo distance copy.
+    return distanceMeters({ lat: cafe.lat + 0.002, lng: cafe.lng - 0.001 }, { lat: cafe.lat, lng: cafe.lng });
+  }, [cafe]);
+
   if (!cafe || !pass) return null;
 
   const block = redeemBlock({
@@ -31,6 +44,7 @@ export function CafeDetailPage() {
     redeemedToday: pass.redeemedToday,
     visitCups: cafe.cupTenths / 10,
   });
+  const menu = cafe.menu ?? [];
 
   async function onRedeem(e: FormEvent) {
     e.preventDefault();
@@ -44,44 +58,57 @@ export function CafeDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[520px] space-y-6">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[22px] border border-border/50 shadow-card">
-        <img src={cafe.coverImage} alt="" className="absolute inset-0 size-full object-cover" />
-        <div className="img-shade" />
-        <div className="absolute inset-x-0 bottom-0 z-[1] p-[18px]">
-          <PageHeader title={cafe.name} subtitle={cafe.address} />
-        </div>
-      </div>
+    <div className="space-y-6 lg:space-y-8">
       {notice ? <Notice tone="warning" title={notice.title} body={notice.body} /> : null}
-      <p className="text-body text-text-secondary">{cafe.description}</p>
-      <dl className="grid grid-cols-3 gap-3">
-        {[
-          ["City", cafe.city],
-          ["Hours", cafe.openingHours],
-          ["Cups", formatCups(cafe.cupTenths / 10)],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-[16px] border border-border/50 bg-surface-muted p-3">
-            <dt className="text-caption text-text-secondary">{label}</dt>
-            <dd className="mt-1 text-body-small font-semibold text-cream-deep">{value}</dd>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-10">
+        <div className="space-y-4">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[22px] border border-border/50 shadow-card lg:aspect-[16/11]">
+            <img src={cafe.coverImage} alt="" className="absolute inset-0 size-full object-cover" />
+            <div className="img-shade" />
+            <div className="absolute inset-x-0 bottom-0 z-[1] space-y-1 p-[18px]">
+              <PageHeader title={cafe.name} subtitle={cafe.address} />
+              <p className="text-body-small text-text-secondary">
+                {distance != null ? `${formatDistance(distance)} · ` : null}
+                Open · {cafe.openingHours}
+              </p>
+            </div>
           </div>
-        ))}
-      </dl>
-      {pass.active && !block ? (
-        <form onSubmit={onRedeem}>
-          <SubmitButton pending={pending} pendingLabel="Creating code">
-            Redeem here
-          </SubmitButton>
-        </form>
-      ) : (
-        <Link to="/pass" className={primaryButtonClass}>
-          {pass.active ? "View your pass" : "Get a pass"}
-        </Link>
-      )}
-      <SurfaceCard>
-        <p className="text-body-small text-text-secondary">
-          Opening hours and cup size are set by the cafe partner. Redeem once per day on an active pass.
-        </p>
-      </SurfaceCard>
+          <p className="text-body text-text-secondary">{cafe.description}</p>
+          {pass.active && !block ? (
+            <form onSubmit={onRedeem} className="lg:max-w-md">
+              <SubmitButton pending={pending} pendingLabel="Creating code">
+                Redeem today&apos;s cup →
+              </SubmitButton>
+            </form>
+          ) : (
+            <Link to="/plans" className={`${primaryButtonClass} lg:max-w-md`}>
+              {pass.active ? "View your plan" : "Get a pass"}
+            </Link>
+          )}
+        </div>
+
+        <section className="space-y-3">
+          <h2 className="text-h3 text-cream-deep">Menu & best sellers</h2>
+          {menu.length === 0 ? (
+            <p className="text-body-small text-text-secondary">
+              {formatCups(cafe.cupTenths / 10)} cups per visit on this partner counter.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
+              {menu.map((item) => (
+                <article key={item.id || item.name} className="overflow-hidden rounded-[16px] border border-border/50 bg-surface-muted">
+                  <img src={item.image || cafe.coverImage} alt="" className="aspect-square w-full object-cover" />
+                  <div className="space-y-1 p-3">
+                    <p className="text-body-small font-semibold text-cream-deep">{item.name}</p>
+                    {item.tag ? <p className="text-[11px] font-semibold text-accent">{tagLabel(item.tag)}</p> : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

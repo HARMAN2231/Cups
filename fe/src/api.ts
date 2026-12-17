@@ -9,8 +9,33 @@ export type User = {
 
 export type FormState = {
   formError?: string;
-  fieldErrors?: Partial<Record<"name" | "email" | "phone" | "password", string>>;
+  fieldErrors?: Partial<
+    Record<
+      | "name"
+      | "email"
+      | "phone"
+      | "password"
+      | "shortAddress"
+      | "city"
+      | "address"
+      | "description"
+      | "openingHours"
+      | "coverImage"
+      | "cupTenths"
+      | "deskName",
+      string
+    >
+  >;
 } | null;
+
+export type MenuItem = {
+  id: string;
+  cafeId: string;
+  name: string;
+  tag: string;
+  image: string;
+  sortOrder: number;
+};
 
 export type Cafe = {
   id: string;
@@ -23,6 +48,10 @@ export type Cafe = {
   coverImage: string;
   payoutPaise: number;
   cupTenths: number;
+  lat?: number | null;
+  lng?: number | null;
+  isNew?: boolean;
+  menu?: MenuItem[];
 };
 
 export type PassSummary = {
@@ -90,7 +119,14 @@ export const api = {
   getPass: () =>
     request<{
       pass: PassSummary;
-      pricing: { passPricePaise: number; dailyHabitRupees: number; maxCupsPerPass: number };
+      pricing: {
+        passPricePaise: number;
+        yearlyPassPaise: number;
+        yearlyCups: number;
+        dailyHabitRupees: number;
+        maxCupsPerPass: number;
+        payAtCafeTotal: number;
+      };
     }>("/api/pass"),
   checkout: () => request<{ redirect: string }>("/api/pass/checkout", { method: "POST" }),
   activity: () =>
@@ -155,4 +191,54 @@ export async function postSignup(input: {
   } catch {
     return { formError: "Unable to create account. Try again." };
   }
+}
+
+export const googleAuthStartURL = (role: "customer" | "cafe" = "customer") =>
+  `/api/auth/google/start?role=${role}`;
+
+async function postAuthForm(
+  path: string,
+  body: Record<string, string | number>,
+  fallback: string,
+): Promise<{ redirect?: string; message?: string } | FormState> {
+  try {
+    const res = await fetch(path, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) return data as FormState;
+    return data as { redirect?: string; message?: string };
+  } catch {
+    return { formError: fallback };
+  }
+}
+
+export function postSetupProfile(input: { name: string; phone: string; password: string }) {
+  return postAuthForm("/api/auth/password/setup", input, "Unable to save your profile. Try again.");
+}
+
+export function postSetupCafe(input: {
+  name: string;
+  shortAddress: string;
+  city: string;
+  address: string;
+  description: string;
+  openingHours: string;
+  coverImage?: string;
+  cupTenths: number;
+  password: string;
+  deskName: string;
+}) {
+  return postAuthForm("/api/auth/cafe/setup", input, "Unable to save cafe details. Try again.");
+}
+
+export function postForgotPassword(email: string) {
+  return postAuthForm("/api/auth/forgot", { email }, "Unable to send a reset link. Try again.");
+}
+
+export function postResetPassword(token: string, password: string) {
+  return postAuthForm("/api/auth/reset", { token, password }, "Unable to reset password. Try again.");
 }

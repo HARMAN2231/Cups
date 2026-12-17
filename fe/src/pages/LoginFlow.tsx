@@ -26,9 +26,14 @@ function panelMeta(pathname: string) {
     return {
       title: "Cafe desk log in",
       footer: (
-        <Link to="/login" className={textLinkClass}>
-          Back
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link to="/login" className={textLinkClass}>
+            Back
+          </Link>
+          <a href="/api/auth/google/start?role=cafe" className={textLinkClass}>
+            New cafe with Gmail
+          </a>
+        </div>
       ),
     };
   }

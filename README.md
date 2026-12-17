@@ -20,19 +20,23 @@ docker-compose.yml  Local Postgres
 # 1. Database
 docker compose up -d
 
-# 2. API (applies migrations on boot)
+# 2. Schema (or skip — seed also migrates)
 cd be
-go run ./cmd/server
+go run ./cmd/migrate
 
-# 3. Seed partner cafes + desk accounts (separate terminal)
-cd be
+# 3. Seed partner cafes + desk accounts
 go run ./cmd/seed
 
-# 4. Frontend
+# 4. API
+go run ./cmd/server
+
+# 5. Frontend
 cd fe
 npm install
 npm run dev
 ```
+
+Schema updates: add `be/internal/db/migrations/00N_*.sql`, then run `go run ./cmd/migrate` (or `go run ./cmd/seed`, which migrates first). The API does not migrate on boot.
 
 - UI: http://localhost:5173  
 - API: http://localhost:8080  
@@ -58,4 +62,52 @@ Seeded by `go run ./cmd/seed`. Passwords are **bcrypt-hashed** before insert (ne
 | `DATABASE_URL` | `postgres://cups:cups@localhost:5432/cups?sslmode=disable` |
 | `SESSION_SECRET` | `dev-cafe-pass-secret` |
 | `CORS_ORIGIN` | `http://localhost:5173` |
+| `APP_PUBLIC_URL` | same as `CORS_ORIGIN` |
 | `PORT` | `8080` |
+| `GOOGLE_CLIENT_ID` | empty (Gmail login off) |
+| `GOOGLE_CLIENT_SECRET` | empty |
+| `GOOGLE_REDIRECT_URL` | `http://localhost:8080/api/auth/google/callback` |
+| `SMTP_HOST` | empty (reset links are logged) |
+| `SMTP_PORT` | `587` |
+| `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Gmail address + [app password](https://myaccount.google.com/apppasswords) |
+
+### Gmail login
+
+Customers can sign in with Google, set a password, then use email and password. Cafe desk accounts stay on the seeded password. Existing `/api/auth/signup` and `/api/auth/login` are unchanged.
+
+1. In Google Cloud, create an OAuth client (Web) and add the redirect URL above.
+2. Restart the API with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set.
+3. Browser flow: `GET /api/auth/google/start` → Google → callback.
+   - First time: short-lived setup cookie, redirect to `/setup-profile`.
+   - `POST /api/auth/password/setup` with `{ "name", "phone", "password" }` completes the profile and signs them in.
+   - Later visits with the same Gmail sign them straight in.
+4. Sign in anytime with `POST /api/auth/login` (`role: "customer"`).
+5. Forgot password: `POST /api/auth/forgot` `{ "email" }` always returns the same message. The link is `{APP_PUBLIC_URL}/reset-password?token=...` (30 minutes). `POST /api/auth/reset` `{ "token", "password" }` sets it and signs them in. Without SMTP, the link is printed in the API log.
+
+## Deploy to AWS (EC2)
+
+Same pattern as mr-trader: one Ubuntu EC2, Docker Compose (Postgres + API + Caddy serving the SPA and proxying `/api`).
+
+1. Put AWS keys in `aws.keys` at the repo root (or symlink from mr-trader):
+
+```text
+ACCESS_KEY: ...
+SECRET_ACCESS_KEY: ...
+```
+
+2. Launch + bootstrap:
+
+```bash
+bash deploy/aws-launch.sh
+bash deploy/aws-bootstrap-remote.sh
+```
+
+3. Open the site URL printed at the end (`http://<elastic-ip>`). Demo logins are the same as local seed.
+
+Redeploy after code changes:
+
+```bash
+bash deploy/aws-redeploy.sh
+```
+
+Secrets (`aws.keys`, `deploy/*.pem`, `.env.prod`, `deploy/ec2-connection.txt`) are gitignored.

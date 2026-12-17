@@ -45,7 +45,7 @@ export function PassPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[520px] space-y-8">
+    <div className="mx-auto max-w-[520px] space-y-8 lg:mx-0 lg:max-w-2xl">
       <ScrollReveal>
         <div className="hero-banner">
           <img src={PAGE_THEMES.pass} alt="" />

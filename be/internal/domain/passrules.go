@@ -3,9 +3,12 @@ package domain
 import "time"
 
 const (
-	PassPricePaise     = 299_900
+	PassPricePaise     = 399_900 // monthly · 30 cups
+	YearlyPassPaise    = 5_999_900
+	YearlyCups         = 360
 	DailyHabitRupees   = 280
 	PassDurationMs     = 30 * 24 * 60 * 60 * 1000
+	YearlyDurationMs   = 365 * 24 * 60 * 60 * 1000
 	MaxCupsPerPass     = 30
 	CodeTTLMs          = 5 * 60 * 1000
 	DefaultPayoutPaise = 9_000
