@@ -28,3 +28,9 @@ export function formatCups(cups: number) {
 export function formatMobile(local: string) {
   return `+91 ${local.slice(0, 5)} ${local.slice(5)}`;
 }
+
+export function initials(name: string | undefined) {
+  if (!name) return "CP";
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "CP";
+}

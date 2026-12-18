@@ -3,9 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, type PassSummary } from "../api";
 import { useAuth } from "../auth";
 import { DoodleCup, Icon, type IconName } from "../components/art";
-import { initials } from "../components/customer-frame";
 import { IconBubble, PageHeader } from "../components/ui";
-import { formatCups, formatMobile } from "../lib/format";
+import { formatCups, formatMobile, initials } from "../lib/format";
 import { MAX_CUPS_PER_PASS } from "../lib/pass";
 
 const menu: { icon: IconName; label: string; to: string }[] = [

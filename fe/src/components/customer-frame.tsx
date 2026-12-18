@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { api, type PassSummary } from "../api";
 import { useAuth } from "../auth";
-import { formatCups } from "../lib/format";
+import { formatCups, initials } from "../lib/format";
 import { MAX_CUPS_PER_PASS } from "../lib/pass";
 import { DoodleCup, Icon, Wordmark, type IconName } from "./art";
 
@@ -17,12 +17,6 @@ function isActive(href: string, pathname: string) {
   if (href === "/cafes") return pathname.startsWith("/cafes");
   if (href === "/pass") return pathname.startsWith("/pass") || pathname.startsWith("/code");
   return pathname === href;
-}
-
-export function initials(name: string | undefined) {
-  if (!name) return "CP";
-  const parts = name.trim().split(/\s+/);
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "CP";
 }
 
 /**
