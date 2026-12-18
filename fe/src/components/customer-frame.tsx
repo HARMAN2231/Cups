@@ -4,6 +4,7 @@ import { api, type PassSummary } from "../api";
 import { useAuth } from "../auth";
 import { formatCups, initials } from "../lib/format";
 import { MAX_CUPS_PER_PASS } from "../lib/pass";
+import { loginTo, realPath, useAppMode } from "../lib/app-mode";
 import { DoodleCup, Icon, Wordmark, type IconName } from "./art";
 
 const items: { href: string; label: string; icon: IconName }[] = [
@@ -25,23 +26,26 @@ function isActive(href: string, pathname: string) {
  * Desktop (lg+): left sidebar with the same items and a live pass card.
  */
 export function CustomerFrame({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname: rawPath } = useLocation();
   const { user } = useAuth();
+  const { guest, to } = useAppMode();
   const [pass, setPass] = useState<PassSummary | null>(null);
+  const pathname = guest ? realPath(rawPath) : rawPath;
   const focused = pathname.startsWith("/code");
 
   useEffect(() => {
+    if (guest) return;
     void api
       .getPass()
       .then((res) => setPass(res.pass))
       .catch(() => setPass(null));
-  }, [pathname]);
+  }, [pathname, guest]);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r-[1.5px] border-line bg-latte/70 px-6 py-8 lg:flex">
-        <Link to="/cafes" aria-label="Cafe Pass home">
+        <Link to={to("/cafes")} aria-label="Cafe Pass home">
           <Wordmark className="!text-[26px]" />
         </Link>
         <nav aria-label="Primary" className="flex flex-col gap-1.5">
@@ -50,7 +54,7 @@ export function CustomerFrame({ children }: { children: ReactNode }) {
             return (
               <Link
                 key={item.href}
-                to={item.href}
+                to={to(item.href)}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-[52px] items-center gap-3 rounded-full px-4 text-[15px] font-bold transition-colors duration-200 ${
                   active ? "bg-espresso text-foam" : "text-ink hover:bg-paper"
@@ -63,7 +67,13 @@ export function CustomerFrame({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="mt-auto space-y-4">
+          {guest ? <GuestCard /> : null}
           {pass ? <SidebarPass pass={pass} /> : null}
+          {guest ? (
+            <Link to={loginTo(rawPath === "/app" ? "/cafes" : realPath(rawPath))} className="flex h-12 items-center justify-center rounded-full border-2 border-espresso text-[15px] font-bold text-espresso hover:bg-paper">
+              Log in
+            </Link>
+          ) : (
           <Link to="/profile" className="flex items-center gap-3 rounded-full p-1.5 pr-4 hover:bg-paper">
             <span className="flex size-11 items-center justify-center rounded-full border-2 border-espresso bg-foam font-display text-[15px] font-extrabold text-espresso">
               {initials(user?.name)}
@@ -73,22 +83,32 @@ export function CustomerFrame({ children }: { children: ReactNode }) {
               <span className="block truncate text-[12px] text-mocha">{user?.email}</span>
             </span>
           </Link>
+          )}
         </div>
       </aside>
 
       <div className="min-w-0">
         {/* Phone / tablet top bar */}
         <header className="mx-auto flex h-16 max-w-[640px] items-center justify-between px-5 lg:hidden">
-          <Link to="/cafes" aria-label="Cafe Pass home">
+          <Link to={to("/cafes")} aria-label="Cafe Pass home">
             <Wordmark />
           </Link>
-          <Link
-            to="/profile"
-            aria-label="Profile"
-            className="flex size-11 items-center justify-center rounded-full border-2 border-espresso bg-foam font-display text-[14px] font-extrabold text-espresso"
-          >
-            {initials(user?.name)}
-          </Link>
+          {guest ? (
+            <Link
+              to={loginTo(realPath(rawPath))}
+              className="flex h-11 items-center rounded-full border-2 border-espresso px-4 text-[14px] font-bold text-espresso"
+            >
+              Log in
+            </Link>
+          ) : (
+            <Link
+              to="/profile"
+              aria-label="Profile"
+              className="flex size-11 items-center justify-center rounded-full border-2 border-espresso bg-foam font-display text-[14px] font-extrabold text-espresso"
+            >
+              {initials(user?.name)}
+            </Link>
+          )}
         </header>
 
         <main
@@ -100,7 +120,7 @@ export function CustomerFrame({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {focused ? null : <TabBar pathname={pathname} />}
+      {focused ? null : <TabBar pathname={pathname} to={to} />}
     </div>
   );
 }
@@ -133,7 +153,18 @@ function SidebarPass({ pass }: { pass: PassSummary }) {
   );
 }
 
-function TabBar({ pathname }: { pathname: string }) {
+function GuestCard() {
+  return (
+    <Link to={loginTo("/pass")} className="relative block overflow-hidden rounded-[24px] bg-espresso p-5 text-foam">
+      <DoodleCup className="absolute -bottom-3 -right-3 w-24 opacity-90" />
+      <p className="text-label uppercase tracking-[0.1em] text-caramel-light">Browsing as a guest</p>
+      <p className="mt-1 max-w-[150px] font-display text-[20px] font-extrabold leading-tight">30 cups for ₹2,999</p>
+      <p className="mt-3 text-[13px] font-bold underline underline-offset-4">Get my pass</p>
+    </Link>
+  );
+}
+
+function TabBar({ pathname, to }: { pathname: string; to: (path: string) => string }) {
   return (
     <nav
       aria-label="Primary"
@@ -145,7 +176,7 @@ function TabBar({ pathname }: { pathname: string }) {
           return (
             <Link
               key={item.href}
-              to={item.href}
+              to={to(item.href)}
               aria-label={item.label}
               aria-current={active ? "page" : undefined}
               className={`flex h-[54px] items-center justify-center gap-2 rounded-full transition-all duration-300 ${

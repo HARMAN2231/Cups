@@ -4,6 +4,7 @@ import { Icon, Wordmark } from "./art";
 
 const nav = [
   { to: "/", label: "Home", end: true },
+  { to: "/app", label: "App" },
   { to: "/about", label: "How it works" },
   { to: "/contact", label: "Contact" },
 ];

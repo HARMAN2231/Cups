@@ -6,10 +6,10 @@ import { PillLink } from "../components/ui";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function RoleTabs({ active }: { active: "customer" | "cafe" }) {
+function RoleTabs({ active, search }: { active: "customer" | "cafe"; search: string }) {
   const tab = (role: "customer" | "cafe", label: string) => (
     <Link
-      to={`/login/${role}`}
+      to={`/login/${role}${role === "customer" ? search : ""}`}
       replace
       aria-current={active === role ? "page" : undefined}
       className={`flex h-[46px] items-center justify-center rounded-full text-[15px] font-bold transition-colors duration-200 ${
@@ -29,24 +29,28 @@ function RoleTabs({ active }: { active: "customer" | "cafe" }) {
 
 /** Shared auth chrome — only the panel crossfades between chooser / customer / cafe. */
 export function LoginLayout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const reduced = useReducedMotion();
+  const fromApp = new URLSearchParams(search).has("next");
   const chooser = !pathname.endsWith("/customer") && !pathname.endsWith("/cafe");
 
   return (
     <AuthShell
       title={chooser ? "Log in" : "Welcome back"}
-      subtitle={chooser ? "Who's logging in today?" : "Your cup for today is waiting."}
+      subtitle={
+        chooser ? "Who's logging in today?" : fromApp ? "Log in or create an account to get your pass." : "Your cup for today is waiting."
+      }
+      back={fromApp ? "/app" : "/"}
       footer={
         <>
           New here?{" "}
-          <Link to="/signup" className="font-bold text-espresso underline-offset-4 hover:underline">
+          <Link to={`/signup${search}`} className="font-bold text-espresso underline-offset-4 hover:underline">
             Create an account
           </Link>
         </>
       }
     >
-      {chooser ? null : <RoleTabs active={pathname.endsWith("/cafe") ? "cafe" : "customer"} />}
+      {chooser ? null : <RoleTabs active={pathname.endsWith("/cafe") ? "cafe" : "customer"} search={search} />}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={pathname}

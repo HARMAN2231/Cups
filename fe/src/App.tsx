@@ -1,5 +1,6 @@
-import { Outlet, Route, Routes } from "react-router-dom";
-import { GuestOnly, RequireCafe, RequireCustomer } from "./auth";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { GuestOnly, RequireCafe, RequireCustomer, useAuth } from "./auth";
+import { AppModeContext, realPath } from "./lib/app-mode";
 import { CustomerFrame } from "./components/customer-frame";
 import { ActivityPage } from "./pages/ActivityPage";
 import { SignupPage } from "./pages/AuthPages";
@@ -30,6 +31,22 @@ function CustomerLayout() {
         <Outlet />
       </CustomerFrame>
     </RequireCustomer>
+  );
+}
+
+/** The customer app for visitors who are not logged in (the "App" tab). */
+function GuestAppLayout() {
+  const { user, loading } = useAuth();
+  const { pathname, search } = useLocation();
+  if (loading) return null;
+  if (user?.role === "customer") return <Navigate to={`${realPath(pathname)}${search}`} replace />;
+  if (user?.role === "cafe") return <Navigate to="/cafe" replace />;
+  return (
+    <AppModeContext.Provider value={{ guest: true }}>
+      <CustomerFrame>
+        <Outlet />
+      </CustomerFrame>
+    </AppModeContext.Provider>
   );
 }
 
@@ -71,6 +88,14 @@ export default function App() {
         <Route index element={<LoginChooserPanel />} />
         <Route path="customer" element={<CustomerLoginPanel />} />
         <Route path="cafe" element={<CafeLoginPanel />} />
+      </Route>
+
+      <Route path="/app" element={<GuestAppLayout />}>
+        <Route index element={<CafesPage />} />
+        <Route path="cafes/:id" element={<CafeDetailPage />} />
+        <Route path="pass" element={<PassPage />} />
+        <Route path="activity" element={<ActivityPage />} />
+        <Route path="profile" element={<ProfilePage />} />
       </Route>
 
       <Route path="/about" element={<AboutPage />} />

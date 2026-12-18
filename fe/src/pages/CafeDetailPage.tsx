@@ -6,11 +6,13 @@ import { Chip, Notice, PillLink, RoundButton, SubmitButton } from "../components
 import { formatCups } from "../lib/format";
 import { readNotice } from "../lib/notices";
 import { redeemBlock } from "../lib/pass";
+import { loginTo, useAppMode } from "../lib/app-mode";
 
 export function CafeDetailPage() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { guest, to } = useAppMode();
   const [cafe, setCafe] = useState<Cafe | null>(null);
   const [pass, setPass] = useState<PassSummary | null>(null);
   const [pending, setPending] = useState(false);
@@ -18,21 +20,23 @@ export function CafeDetailPage() {
 
   useEffect(() => {
     void (async () => {
-      const [cafeRes, passRes] = await Promise.all([api.getCafe(id), api.getPass()]);
+      const cafeRes = await api.getCafe(id);
       setCafe(cafeRes.cafe);
-      setPass(passRes.pass);
+      if (!guest) setPass((await api.getPass()).pass);
     })();
-  }, [id]);
+  }, [id, guest]);
 
-  if (!cafe || !pass) return null;
+  if (!cafe || (!guest && !pass)) return null;
 
   const cups = formatCups(cafe.cupTenths / 10);
-  const block = redeemBlock({
-    active: pass.active,
-    cupsUsed: pass.cupsUsed,
-    redeemedToday: pass.redeemedToday,
-    visitCups: cafe.cupTenths / 10,
-  });
+  const block = pass
+    ? redeemBlock({
+        active: pass.active,
+        cupsUsed: pass.cupsUsed,
+        redeemedToday: pass.redeemedToday,
+        visitCups: cafe.cupTenths / 10,
+      })
+    : "inactive";
 
   async function onRedeem(e: FormEvent) {
     e.preventDefault();
@@ -52,7 +56,7 @@ export function CafeDetailPage() {
           <img src={cafe.coverImage} alt={`Inside ${cafe.name}`} className="photo" />
         </div>
         <div className="absolute left-4 top-4">
-          <RoundButton to="/cafes" icon="back" label="Back to cafes" />
+          <RoundButton to={to("/cafes")} icon="back" label="Back to cafes" />
         </div>
       </div>
 
@@ -77,7 +81,9 @@ export function CafeDetailPage() {
           <span>Opening hours and cup size are set by the cafe. Redeem once a day on an active pass.</span>
         </div>
         <div className="pt-2">
-          {pass.active && !block ? (
+          {guest || !pass ? (
+            <PillLink to={loginTo("/pass")}>Get my pass</PillLink>
+          ) : pass.active && !block ? (
             <form onSubmit={onRedeem}>
               <SubmitButton pending={pending} pendingLabel="Creating code">
                 Get today's code here

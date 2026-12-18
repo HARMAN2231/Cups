@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { safeNext } from "../lib/app-mode";
 import { postFormLogin, postSignup, type FormState } from "../api";
 import { useAuth } from "../auth";
 import { Field, Notice, SubmitButton } from "./ui";
@@ -11,6 +12,7 @@ function FormError({ message }: { message?: string }) {
 
 export function SignupForm() {
   const navigate = useNavigate();
+  const next = safeNext(useSearchParams()[0].get("next"));
   const { refresh } = useAuth();
   const [state, setState] = useState<FormState>(null);
   const [pending, setPending] = useState(false);
@@ -28,7 +30,7 @@ export function SignupForm() {
     setPending(false);
     if (result && "redirect" in result) {
       await refresh();
-      navigate(result.redirect);
+      navigate(next ?? result.redirect);
       return;
     }
     setState(result);
@@ -83,6 +85,7 @@ function LoginFields({
   note?: string;
 }) {
   const navigate = useNavigate();
+  const next = safeNext(useSearchParams()[0].get("next"));
   const { refresh } = useAuth();
   const [state, setState] = useState<FormState>(null);
   const [pending, setPending] = useState(false);
@@ -95,7 +98,7 @@ function LoginFields({
     setPending(false);
     if (result && "redirect" in result) {
       await refresh();
-      navigate(result.redirect);
+      navigate(role === "customer" && next ? next : result.redirect);
       return;
     }
     setState(result);

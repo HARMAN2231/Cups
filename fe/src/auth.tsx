@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { api, type User } from "./api";
+import { safeNext } from "./lib/app-mode";
 
 type AuthState = {
   user: User | null;
@@ -50,9 +51,14 @@ export function useAuth() {
 
 export function GuestOnly({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
+  const { search } = useLocation();
   if (loading) return null;
   if (user?.role === "cafe") return <Navigate to="/cafe" replace />;
-  if (user?.role === "customer") return <Navigate to="/cafes" replace />;
+  if (user?.role === "customer") {
+    // Honour ?next= so "Get my pass" returns people to where they were going.
+    const next = safeNext(new URLSearchParams(search).get("next"));
+    return <Navigate to={next ?? "/cafes"} replace />;
+  }
   return children;
 }
 

@@ -8,6 +8,7 @@ import { CityFilter } from "../components/city-filter";
 import { SectionTitle } from "../components/ui";
 import { formatCups } from "../lib/format";
 import { MAX_CUPS_PER_PASS } from "../lib/pass";
+import { loginTo, useAppMode } from "../lib/app-mode";
 import { ScrollStagger, staggerItem } from "../premium/ScrollReveal";
 
 const DAY = 86_400_000;
@@ -28,6 +29,7 @@ function greeting() {
 
 export function CafesPage() {
   const { user } = useAuth();
+  const { guest, to } = useAppMode();
   const [params] = useSearchParams();
   const city = params.get("city") ?? "";
   const [cities, setCities] = useState<string[]>([]);
@@ -45,9 +47,10 @@ export function CafesPage() {
   }, [city]);
 
   useEffect(() => {
+    if (guest) return;
     void api.getPass().then((res) => setPass(res.pass));
     void api.activity().then((res) => setVisited(new Set(res.activity.map((a) => a.istDate))));
-  }, []);
+  }, [guest]);
 
   const selected = city && cities.includes(city) ? city : "all";
   const shown = useMemo(() => {
@@ -69,7 +72,7 @@ export function CafesPage() {
           <p className="flex items-center gap-1.5 text-[15px] text-mocha">
             {greeting()} <Icon name="sun" size={18} className="text-caramel" />
           </p>
-          <h1 className="mt-1 text-[30px] leading-[1.05] lg:text-[44px]">{user?.name ?? "Coffee friend"}</h1>
+          <h1 className="mt-1 text-[30px] leading-[1.05] lg:text-[44px]">{guest ? "Find your cup" : user?.name ?? "Coffee friend"}</h1>
         </div>
         <label className="flex h-[56px] w-full items-center gap-3 rounded-full border-[1.5px] border-line bg-latte pl-5 pr-2 focus-within:border-espresso lg:max-w-[420px]">
           <Icon name="search" size={20} className="text-mocha" />
@@ -85,7 +88,7 @@ export function CafesPage() {
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <PassCard pass={pass} />
+        {guest ? <GuestPassCard /> : <PassCard pass={pass} />}
         <section aria-labelledby="week-title" className="flex flex-col">
           <SectionTitle action={<span className="text-[12px] text-mocha">One cup a day</span>}>
             <span id="week-title">Your week</span>
@@ -115,7 +118,7 @@ export function CafesPage() {
         <SectionTitle action={<span className="text-[13px] text-mocha">{shown.length} cafes</span>}>
           <span id="cafes-title">Partner cafes</span>
         </SectionTitle>
-        <CityFilter cities={cities} value={selected} />
+        <CityFilter cities={cities} value={selected} basePath={to("/cafes")} />
         {shown.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-[28px] border-2 border-dashed border-line px-6 py-10 text-center">
             <Mascot className="w-40" />
@@ -126,12 +129,38 @@ export function CafesPage() {
           <ScrollStagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((cafe) => (
               <motion.div key={cafe.id} variants={staggerItem}>
-                <CafeCard cafe={cafe} />
+                <CafeCard cafe={cafe} href={to(`/cafes/${cafe.id}`)} />
               </motion.div>
             ))}
           </ScrollStagger>
         )}
       </section>
+    </div>
+  );
+}
+
+function GuestPassCard() {
+  return (
+    <div className="relative flex min-h-[190px] flex-col overflow-hidden rounded-[30px] bg-espresso p-6 text-foam">
+      <DoodleCup className="pointer-events-none absolute -bottom-2 -right-1 w-[130px] sm:w-[160px]" />
+      <div className="relative pr-[92px] sm:pr-[130px]">
+        <p className="text-label uppercase tracking-[0.1em] text-caramel-light">Cafe Pass</p>
+        <p className="mt-2 max-w-[280px] font-display text-[30px] font-extrabold leading-[1.05] sm:text-[34px]">
+          30 cups. One easy pass.
+        </p>
+        <p className="mt-2 text-[14px] text-foam-muted">₹2,999 for 30 days at six partner cafes. Look around first.</p>
+      </div>
+      <div className="mt-auto pt-5">
+        <Link
+          to={loginTo("/pass")}
+          className="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-foam pl-4 pr-1.5 text-[14px] font-bold text-espresso transition-transform hover:translate-x-0.5"
+        >
+          Get my pass
+          <span className="flex size-8 items-center justify-center rounded-full bg-espresso text-foam">
+            <Icon name="arrow" size={16} strokeWidth={2.4} />
+          </span>
+        </Link>
+      </div>
     </div>
   );
 }
@@ -175,11 +204,11 @@ function PassCard({ pass }: { pass: PassSummary | null }) {
   );
 }
 
-function CafeCard({ cafe }: { cafe: Cafe }) {
+function CafeCard({ cafe, href }: { cafe: Cafe; href: string }) {
   const cups = formatCups(cafe.cupTenths / 10);
   return (
     <Link
-      to={`/cafes/${cafe.id}`}
+      to={href}
       className="group block overflow-hidden rounded-[28px] border-[1.5px] border-line bg-latte p-2 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-espresso"
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-[22px]">

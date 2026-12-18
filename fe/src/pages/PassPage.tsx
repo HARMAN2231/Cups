@@ -5,6 +5,7 @@ import { DoodleCup, Icon, Mascot } from "../components/art";
 import { IconBubble, Notice, PageHeader, PillLink, StatTile, SubmitButton } from "../components/ui";
 import { formatCups, formatPaise, formatRupees } from "../lib/format";
 import { readNotice } from "../lib/notices";
+import { loginTo, useAppMode } from "../lib/app-mode";
 import { DAILY_HABIT_RUPEES, MAX_CUPS_PER_PASS, PASS_PRICE_PAISE, redeemBlock } from "../lib/pass";
 
 const DAY = 86_400_000;
@@ -18,6 +19,7 @@ function shortDate(ms: number) {
 export function PassPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { guest } = useAppMode();
   const [pass, setPass] = useState<PassSummary | null>(null);
   const [pending, setPending] = useState(false);
   const notice = readNotice(params.get("notice"));
@@ -28,12 +30,14 @@ export function PassPage() {
   }
 
   useEffect(() => {
-    void load();
-  }, []);
+    if (!guest) void load();
+  }, [guest]);
 
-  if (!pass) return null;
+  if (!guest && !pass) return null;
 
-  const block = redeemBlock({ active: pass.active, cupsUsed: pass.cupsUsed, redeemedToday: pass.redeemedToday });
+  const block = pass
+    ? redeemBlock({ active: pass.active, cupsUsed: pass.cupsUsed, redeemedToday: pass.redeemedToday })
+    : "inactive";
 
   async function onCheckout(e: FormEvent) {
     e.preventDefault();
@@ -55,7 +59,7 @@ export function PassPage() {
       <PageHeader
         title="My Pass"
         action={
-          pass.active ? (
+          pass?.active ? (
             <span className="inline-flex h-10 items-center gap-1.5 rounded-full bg-espresso px-4 text-[14px] font-bold text-foam">
               <Icon name="check" size={16} strokeWidth={2.8} /> Active
             </span>
@@ -68,7 +72,7 @@ export function PassPage() {
       ) : null}
       {notice ? <Notice tone="warning" title={notice.title} body={notice.body} /> : null}
 
-      {pass.active ? (
+      {pass?.active ? (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
           <PunchCard pass={pass} />
           <div className="space-y-4">
@@ -138,12 +142,19 @@ export function PassPage() {
                 </li>
               ))}
             </ul>
-            <form onSubmit={onCheckout} className="space-y-2.5 pt-1">
-              <SubmitButton pending={pending} pendingLabel="Activating pass">
-                {`Subscribe for ${formatPaise(PASS_PRICE_PAISE)}`}
-              </SubmitButton>
-              <p className="text-center text-[12px] text-mocha">Demo checkout. No real payment is collected.</p>
-            </form>
+            {guest ? (
+              <div className="space-y-2.5 pt-1">
+                <PillLink to={loginTo("/pass")}>Get my pass</PillLink>
+                <p className="text-center text-[12px] text-mocha">Log in or create an account to subscribe. Demo checkout, no payment.</p>
+              </div>
+            ) : (
+              <form onSubmit={onCheckout} className="space-y-2.5 pt-1">
+                <SubmitButton pending={pending} pendingLabel="Activating pass">
+                  {`Subscribe for ${formatPaise(PASS_PRICE_PAISE)}`}
+                </SubmitButton>
+                <p className="text-center text-[12px] text-mocha">Demo checkout. No real payment is collected.</p>
+              </form>
+            )}
           </div>
         </div>
       )}

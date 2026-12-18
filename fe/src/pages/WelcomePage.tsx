@@ -55,6 +55,12 @@ export function WelcomePage() {
               Log in
             </Link>
           </motion.div>
+          <motion.p {...rise(0.21)} className="mt-4 text-[15px] text-mocha">
+            Just looking?{" "}
+            <Link to="/app" className="font-bold text-espresso underline underline-offset-4">
+              Explore the app without logging in
+            </Link>
+          </motion.p>
           <motion.dl {...rise(0.24)} className="mt-9 grid max-w-[460px] grid-cols-3 gap-3">
             {[
               ["₹2,999", "for 30 days"],

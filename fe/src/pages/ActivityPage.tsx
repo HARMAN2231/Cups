@@ -3,28 +3,49 @@ import { api, type Cafe } from "../api";
 import { Mascot } from "../components/art";
 import { PageHeader, PillLink, StatTile, StatusBadge } from "../components/ui";
 import { formatCups, formatIstDate } from "../lib/format";
+import { loginTo, useAppMode } from "../lib/app-mode";
 
 type Item = { id: string; istDate: string; createdAt: number; cupTenths: number; cafeName: string };
 
 const IST_OFFSET = 5.5 * 3_600_000;
 
 export function ActivityPage() {
+  const { guest } = useAppMode();
   const [items, setItems] = useState<Item[]>([]);
   const [cafes, setCafes] = useState<Cafe[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    if (guest) return;
     void Promise.all([api.activity(), api.listCafes()]).then(([a, c]) => {
       setItems(a.activity);
       setCafes(c.cafes);
       setLoaded(true);
     });
-  }, []);
+  }, [guest]);
 
   const photo = useMemo(() => new Map(cafes.map((c) => [c.name, c.coverImage])), [cafes]);
   const thisMonth = new Date(Date.now() + IST_OFFSET).toISOString().slice(0, 7);
   const monthItems = items.filter((i) => i.istDate.startsWith(thisMonth));
   const monthCups = monthItems.reduce((sum, i) => sum + i.cupTenths / 10, 0);
+
+  if (guest) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Activity" subtitle="Every cup you redeem, newest first." />
+        <div className="flex max-w-[560px] flex-col items-center gap-3 rounded-[30px] border-2 border-dashed border-line px-6 py-10 text-center">
+          <Mascot className="w-44" />
+          <p className="text-h3 text-espresso">Your visits live here</p>
+          <p className="max-w-[300px] text-body-small text-mocha">
+            Once you have a pass, every cup you redeem shows up with the cafe, date and cups used.
+          </p>
+          <div className="mt-2 w-full max-w-[300px]">
+            <PillLink to={loginTo("/pass")}>Get my pass</PillLink>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!loaded) return null;
 
