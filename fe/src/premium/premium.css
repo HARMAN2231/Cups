@@ -230,3 +230,49 @@
     display: none !important;
   }
 }
+
+/* ── Cream & espresso theme overrides ── */
+.brew-loader-panel,
+.brew-loader-panel--top,
+.brew-loader-panel--bottom {
+  background: #f7f0dc;
+  border-color: #e2d3ae;
+}
+.brew-loader-mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #4b1e1a;
+}
+.brew-loader-tag {
+  color: #6e5248;
+}
+.brew-loader-bar {
+  background: rgba(75, 30, 26, 0.12);
+}
+.brew-loader-bar span {
+  background: #c26a2e !important;
+}
+.premium-steam-wisp {
+  background: radial-gradient(ellipse at center, rgba(75, 30, 26, 0.18) 0%, rgba(75, 30, 26, 0.05) 45%, transparent 70%);
+}
+.premium-steam--corner {
+  display: none;
+}
+.premium-route-veil {
+  background: radial-gradient(ellipse 55% 45% at 50% 40%, rgba(232, 169, 107, 0.12), transparent 70%);
+}
+
+/* Doodle steam drifts gently */
+.doodle-steam {
+  animation: doodle-steam 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+  transform-box: fill-box;
+}
+@keyframes doodle-steam {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-4px); opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doodle-steam { animation: none; }
+}

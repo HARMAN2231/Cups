@@ -1,6 +1,6 @@
-/** Coffee Crew palette for particle bursts */
+/** Cream & espresso palette for particle bursts */
 export const SPARK_COLORS = {
-  soft: ["#EAE3D2", "#C4A882", "#9D5935", "#D4C4A8"],
-  rich: ["#9D5935", "#5E3326", "#EAE3D2", "#B8734A"],
-  cream: ["#EAE3D2", "#F5F0E6", "#C4A882"],
+  soft: ["#E8A96B", "#C26A2E", "#4B1E1A", "#EFE4C8"],
+  rich: ["#C26A2E", "#4B1E1A", "#E8A96B", "#F7F0DC"],
+  cream: ["#E8A96B", "#C26A2E", "#EFE4C8"],
 } as const;

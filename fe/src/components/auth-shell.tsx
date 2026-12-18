@@ -1,52 +1,57 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { PAGE_THEMES } from "../premium/themes";
-import { SteamWisp } from "../premium/SteamWisp";
+import { DoodleCup, Mascot, Wordmark } from "./art";
 
+/** Sign-in / sign-up chrome. Phone: one column. Desktop: espresso art panel + form. */
 export function AuthShell({
   title,
+  subtitle,
   children,
   footer,
+  back = "/",
 }: {
   title: ReactNode;
+  subtitle?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  back?: string;
 }) {
   return (
-    <main className="page-shade grid min-h-dvh lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden lg:block">
-        <img
-          src={PAGE_THEMES.auth}
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-        />
-        <SteamWisp className="z-[1] opacity-80" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0e0605] via-[#0e0605]/55 to-[#0e0605]/25" />
-        <div className="absolute inset-x-0 bottom-0 z-[2] p-10">
-          <p className="font-display text-4xl font-semibold tracking-[-0.02em] text-cream-deep">
-            Cafe Pass
-          </p>
-          <p className="mt-3 max-w-sm text-body text-text-secondary">
-            Brewed with care — one pass across partner cafes near you.
-          </p>
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <aside className="relative hidden overflow-hidden bg-espresso p-12 text-foam lg:flex lg:flex-col">
+        <Wordmark light className="!text-[28px]" />
+        <div className="flex flex-1 items-center justify-center">
+          <div className="relative">
+            <span className="absolute inset-[6%] rounded-full bg-foam/[0.06]" aria-hidden="true" />
+            <Mascot className="relative w-[min(420px,32vw)]" body="#fbf6e8" />
+          </div>
         </div>
+        <p className="max-w-md font-display text-[40px] font-extrabold leading-[1.02] tracking-[-0.02em]">
+          Sip daily.
+          <br />
+          Pay monthly.
+        </p>
+        <p className="mt-3 max-w-sm text-body text-foam-muted">One pass, 30 cups, six partner cafes across Bengaluru and Mumbai.</p>
+        <DoodleCup className="absolute -right-6 top-10 w-28 opacity-30" />
       </aside>
 
-      <div className="mx-auto flex w-full max-w-[520px] flex-col px-[22px] py-10">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded-md border border-accent-soft px-3 py-2 text-text-primary"
-          >
-            <span className="font-display text-lg font-semibold tracking-[0.04em]">Cafe Pass</span>
+      <div className="mx-auto flex w-full max-w-[480px] flex-col px-6 pb-10 pt-6 lg:justify-center lg:py-12">
+        <div className="flex items-center justify-between lg:hidden">
+          <Link to={back} aria-label="Back" className="flex size-12 items-center justify-center rounded-full border-[1.5px] border-line bg-latte">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="M11 6l-6 6 6 6" />
+            </svg>
           </Link>
-          <span className="text-caption uppercase tracking-[0.16em] text-text-secondary">Brewing Co.</span>
+          <DoodleCup stroke="#4b1e1a" className="-mr-2 w-[88px]" />
         </div>
-        <h1 className="mt-8 text-h1 text-cream-deep">{title}</h1>
-        <div className="mt-8 rounded-[22px] border border-border/80 bg-surface/90 p-[18px] shadow-card backdrop-blur-sm">
-          {children}
-        </div>
-        {footer ? <div className="mt-8 text-text-secondary">{footer}</div> : null}
+        <Link to={back} className="mb-10 hidden w-fit text-[14px] font-bold text-espresso hover:underline lg:inline-flex">
+          ← Back
+        </Link>
+        <h1 className="mt-2 text-[38px] leading-[1.02] lg:text-[44px]">{title}</h1>
+        {subtitle ? <p className="mt-2.5 text-[15px] text-mocha">{subtitle}</p> : null}
+        <div className="mt-7">{children}</div>
+        {footer ? <div className="mt-6 text-center text-[14px] text-mocha">{footer}</div> : null}
       </div>
     </main>
   );

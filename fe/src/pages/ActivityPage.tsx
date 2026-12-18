@@ -1,36 +1,69 @@
-import { useEffect, useState } from "react";
-import { api } from "../api";
-import { PageHeader, StatusBadge, SurfaceCard } from "../components/ui";
+import { useEffect, useMemo, useState } from "react";
+import { api, type Cafe } from "../api";
+import { Mascot } from "../components/art";
+import { PageHeader, PillLink, StatTile, StatusBadge } from "../components/ui";
 import { formatCups, formatIstDate } from "../lib/format";
 
 type Item = { id: string; istDate: string; createdAt: number; cupTenths: number; cafeName: string };
 
+const IST_OFFSET = 5.5 * 3_600_000;
+
 export function ActivityPage() {
   const [items, setItems] = useState<Item[]>([]);
+  const [cafes, setCafes] = useState<Cafe[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    void api.activity().then((res) => setItems(res.activity));
+    void Promise.all([api.activity(), api.listCafes()]).then(([a, c]) => {
+      setItems(a.activity);
+      setCafes(c.cafes);
+      setLoaded(true);
+    });
   }, []);
 
+  const photo = useMemo(() => new Map(cafes.map((c) => [c.name, c.coverImage])), [cafes]);
+  const thisMonth = new Date(Date.now() + IST_OFFSET).toISOString().slice(0, 7);
+  const monthItems = items.filter((i) => i.istDate.startsWith(thisMonth));
+  const monthCups = monthItems.reduce((sum, i) => sum + i.cupTenths / 10, 0);
+
+  if (!loaded) return null;
+
   return (
-    <div className="mx-auto max-w-[520px] space-y-6">
-      <PageHeader title="Activity" subtitle="Your recent cafe visits." />
+    <div className="space-y-6">
+      <PageHeader title="Activity" subtitle="Every cup you redeem, newest first." />
+      <div className="grid max-w-[560px] grid-cols-2 gap-3">
+        <StatTile dark value={String(monthItems.length)} label={monthItems.length === 1 ? "visit this month" : "visits this month"} />
+        <StatTile value={formatCups(monthCups)} label="cups this month" />
+      </div>
+
       {items.length === 0 ? (
-        <SurfaceCard>
-          <p className="text-body text-text-secondary">No redemptions yet. Subscribe and redeem at a partner cafe.</p>
-        </SurfaceCard>
+        <div className="flex max-w-[560px] flex-col items-center gap-3 rounded-[30px] border-2 border-dashed border-line px-6 py-10 text-center">
+          <Mascot className="w-44" />
+          <p className="text-h3 text-espresso">No cups yet</p>
+          <p className="max-w-[280px] text-body-small text-mocha">Redeem at a partner cafe and your visits will land here.</p>
+          <div className="mt-2 w-full max-w-[300px]">
+            <PillLink to="/cafes">Find a cafe</PillLink>
+          </div>
+        </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 lg:grid-cols-2">
           {items.map((item) => (
-            <li key={item.id}>
-              <SurfaceCard className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-h3 text-cream-deep">{item.cafeName}</p>
-                  <p className="mt-1 text-body-small text-text-secondary">{formatIstDate(item.istDate)}</p>
-                  <p className="mt-1 text-body-small text-text-secondary">{formatCups(item.cupTenths / 10)} cups</p>
-                </div>
-                <StatusBadge>Redeemed</StatusBadge>
-              </SurfaceCard>
+            <li
+              key={item.id}
+              className="flex items-center gap-3 rounded-[26px] border-[1.5px] border-line bg-latte p-2.5 pr-4"
+            >
+              {photo.get(item.cafeName) ? (
+                <img src={photo.get(item.cafeName)} alt="" className="size-[60px] shrink-0 rounded-[18px] object-cover" />
+              ) : (
+                <span className="size-[60px] shrink-0 rounded-[18px] bg-foam" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-display text-[17px] font-extrabold text-ink">{item.cafeName}</p>
+                <p className="text-[13px] text-mocha">
+                  {formatIstDate(item.istDate)} · {formatCups(item.cupTenths / 10)} cups
+                </p>
+              </div>
+              <StatusBadge>Redeemed</StatusBadge>
             </li>
           ))}
         </ul>

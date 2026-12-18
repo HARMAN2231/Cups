@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, type Cafe, type PassSummary } from "../api";
-import { Notice, PageHeader, primaryButtonClass, SubmitButton, SurfaceCard } from "../components/ui";
+import { Icon } from "../components/art";
+import { Chip, Notice, PillLink, RoundButton, SubmitButton } from "../components/ui";
 import { formatCups } from "../lib/format";
 import { readNotice } from "../lib/notices";
 import { redeemBlock } from "../lib/pass";
@@ -25,6 +26,7 @@ export function CafeDetailPage() {
 
   if (!cafe || !pass) return null;
 
+  const cups = formatCups(cafe.cupTenths / 10);
   const block = redeemBlock({
     active: pass.active,
     cupsUsed: pass.cupsUsed,
@@ -44,44 +46,48 @@ export function CafeDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[520px] space-y-6">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[22px] border border-border/50 shadow-card">
-        <img src={cafe.coverImage} alt="" className="absolute inset-0 size-full object-cover" />
-        <div className="img-shade" />
-        <div className="absolute inset-x-0 bottom-0 z-[1] p-[18px]">
-          <PageHeader title={cafe.name} subtitle={cafe.address} />
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="relative -mx-5 -mt-2 overflow-hidden rounded-b-[40px] sm:mx-0 sm:mt-0 sm:rounded-[34px] lg:sticky lg:top-10">
+        <div className="aspect-[4/3.4] sm:aspect-[4/3]">
+          <img src={cafe.coverImage} alt={`Inside ${cafe.name}`} className="photo" />
+        </div>
+        <div className="absolute left-4 top-4">
+          <RoundButton to="/cafes" icon="back" label="Back to cafes" />
         </div>
       </div>
-      {notice ? <Notice tone="warning" title={notice.title} body={notice.body} /> : null}
-      <p className="text-body text-text-secondary">{cafe.description}</p>
-      <dl className="grid grid-cols-3 gap-3">
-        {[
-          ["City", cafe.city],
-          ["Hours", cafe.openingHours],
-          ["Cups", formatCups(cafe.cupTenths / 10)],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-[16px] border border-border/50 bg-surface-muted p-3">
-            <dt className="text-caption text-text-secondary">{label}</dt>
-            <dd className="mt-1 text-body-small font-semibold text-cream-deep">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {pass.active && !block ? (
-        <form onSubmit={onRedeem}>
-          <SubmitButton pending={pending} pendingLabel="Creating code">
-            Redeem here
-          </SubmitButton>
-        </form>
-      ) : (
-        <Link to="/pass" className={primaryButtonClass}>
-          {pass.active ? "View your pass" : "Get a pass"}
-        </Link>
-      )}
-      <SurfaceCard>
-        <p className="text-body-small text-text-secondary">
-          Opening hours and cup size are set by the cafe partner. Redeem once per day on an active pass.
+
+      <div className="flex flex-col gap-5 lg:pt-2">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-[34px] leading-none lg:text-[48px]">{cafe.name}</h1>
+          <span className="mt-1 inline-flex h-10 shrink-0 items-center rounded-full bg-espresso px-4 font-display text-[15px] font-extrabold text-foam">
+            {cups} cup{cups === "1" ? "" : "s"}
+          </span>
+        </div>
+        <p className="-mt-2 flex items-start gap-1.5 text-[14px] text-mocha">
+          <Icon name="pin" size={18} className="mt-0.5" /> {cafe.address}
         </p>
-      </SurfaceCard>
+        <div className="flex flex-wrap gap-2">
+          <Chip icon="clock">{cafe.openingHours}</Chip>
+          <Chip icon="pin">{cafe.city}</Chip>
+        </div>
+        {notice ? <Notice tone="warning" title={notice.title} body={notice.body} /> : null}
+        <p className="text-[16px] leading-relaxed text-ink">{cafe.description}</p>
+        <div className="flex gap-3 rounded-[22px] border-2 border-dashed border-line bg-latte px-4 py-3.5 text-body-small text-mocha">
+          <Icon name="info" size={20} />
+          <span>Opening hours and cup size are set by the cafe. Redeem once a day on an active pass.</span>
+        </div>
+        <div className="pt-2">
+          {pass.active && !block ? (
+            <form onSubmit={onRedeem}>
+              <SubmitButton pending={pending} pendingLabel="Creating code">
+                Get today's code here
+              </SubmitButton>
+            </form>
+          ) : (
+            <PillLink to="/pass">{pass.active ? "View your pass" : "Get a pass"}</PillLink>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

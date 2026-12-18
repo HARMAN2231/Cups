@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, type Cafe, type PassSummary } from "../api";
+import { Mascot } from "../components/art";
 import { LiveCode } from "../components/live-code";
-import { Notice, PageHeader, SubmitButton } from "../components/ui";
+import { Notice, PageHeader, PillLink, RoundButton, SubmitButton } from "../components/ui";
+import { formatCups } from "../lib/format";
 import { readNotice } from "../lib/notices";
 
 export function CodePage() {
@@ -54,18 +56,31 @@ export function CodePage() {
   if (status === "loading") return null;
   if (status === "missing") {
     return (
-      <div className="mx-auto max-w-[520px] space-y-4">
+      <div className="mx-auto flex max-w-[440px] flex-col items-center gap-4 pt-10 text-center">
+        <Mascot className="w-48" />
         <PageHeader title="Code not found" subtitle="This redemption code is unavailable." />
+        <PillLink to="/pass">Back to my pass</PillLink>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[520px] space-y-6">
-      <PageHeader title="Show this code" subtitle="The cafe desk will confirm it at the counter." />
+    <div className="mx-auto max-w-[560px] space-y-6 lg:pt-4">
+      <div className="flex items-center gap-3">
+        <RoundButton to="/pass" icon="back" label="Back to my pass" />
+        <span className="text-[14px] font-semibold text-mocha">Step 2 of 2</span>
+      </div>
+      <PageHeader title="Show this at the counter" subtitle="The cafe desk types these six digits to pour your cup." />
       {notice ? <Notice tone="warning" title={notice.title} body={notice.body} /> : null}
       {usable ? (
-        <LiveCode code={code} cafeName={cafe?.name ?? "Cafe"} remainingMs={remainingMs} onExpired={() => void load()} />
+        <LiveCode
+          code={code}
+          cafeName={cafe?.name ?? "Cafe"}
+          cafeArea={cafe?.shortAddress.split(",").pop()?.trim()}
+          cups={cafe ? formatCups(cafe.cupTenths / 10) : undefined}
+          remainingMs={remainingMs}
+          onExpired={() => void load()}
+        />
       ) : (
         <Notice
           tone="warning"
@@ -73,13 +88,19 @@ export function CodePage() {
           body="This code was used, cancelled, or expired. Generate a new one if you still have cups today."
         />
       )}
-      {!usable && pass?.cupsRemainingToday === 1 ? (
-        <form onSubmit={onReplace}>
-          <SubmitButton pending={pending} pendingLabel="Creating code">
-            Generate a new code
-          </SubmitButton>
-        </form>
-      ) : null}
+      <div className="mx-auto max-w-[440px]">
+        {!usable && pass?.cupsRemainingToday === 1 ? (
+          <form onSubmit={onReplace}>
+            <SubmitButton pending={pending} pendingLabel="Creating code">
+              Generate a new code
+            </SubmitButton>
+          </form>
+        ) : (
+          <PillLink to="/pass" icon="check">
+            Done
+          </PillLink>
+        )}
+      </div>
     </div>
   );
 }

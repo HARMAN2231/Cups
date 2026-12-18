@@ -1,5 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { Chip } from "./ui";
 
+/** City filter as a scrollable chip row (links keep the URL as the source of truth). */
 export function CityFilter({
   cities,
   value,
@@ -9,30 +10,16 @@ export function CityFilter({
   value: string;
   basePath?: string;
 }) {
-  const navigate = useNavigate();
-  const fieldId = `${basePath.replace(/[^a-z0-9]+/gi, "-")}-city`;
   return (
-    <div className="max-w-[520px]">
-      <label htmlFor={fieldId} className="text-label uppercase tracking-[0.08em] text-text-secondary">
-        City
-      </label>
-      <select
-        id={fieldId}
-        name="city"
-        value={value}
-        onChange={(event) => {
-          const next = event.target.value;
-          navigate(next === "all" ? basePath : `${basePath}?city=${encodeURIComponent(next)}`);
-        }}
-        className="mt-2 h-[52px] w-full rounded-[14px] border border-border bg-surface-muted px-4 text-body text-text-primary outline-none transition-colors duration-200 ease-out focus:border-accent"
-      >
-        <option value="all">All Cities</option>
-        {cities.map((city) => (
-          <option key={city} value={city}>
-            {city}
-          </option>
-        ))}
-      </select>
-    </div>
+    <nav aria-label="Filter by city" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+      <Chip to={basePath} active={value === "all"}>
+        All cities
+      </Chip>
+      {cities.map((city) => (
+        <Chip key={city} to={`${basePath}?city=${encodeURIComponent(city)}`} active={value === city} icon="pin">
+          {city}
+        </Chip>
+      ))}
+    </nav>
   );
 }

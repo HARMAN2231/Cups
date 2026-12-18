@@ -5,14 +5,16 @@ import { AuthShell } from "../components/auth-shell";
 export function SignupPage() {
   return (
     <AuthShell
-      title="Create Account"
+      title="Create account"
+      subtitle="Two minutes now, thirty cups later."
+      back="/start"
       footer={
-        <p className="text-body-small text-text-primary">
+        <>
           Already have an account?{" "}
-          <Link to="/login/customer" className="font-semibold underline-offset-4 hover:underline">
+          <Link to="/login/customer" className="font-bold text-espresso underline-offset-4 hover:underline">
             Log in
           </Link>
-        </p>
+        </>
       }
     >
       <SignupForm />

@@ -1,27 +1,17 @@
-import { Link } from "react-router-dom";
 import { AuthShell } from "../components/auth-shell";
-import { primaryButtonClass, secondaryButtonClass, textLinkClass } from "../components/ui";
+import { PillLink } from "../components/ui";
 
 export function StartPage() {
   return (
-    <AuthShell
-      title="Welcome"
-      footer={
-        <Link to="/" className={textLinkClass}>
-          Back
-        </Link>
-      }
-    >
+    <AuthShell title="Let's get you brewing" subtitle="Start a pass, or log back in.">
       <div className="space-y-3">
-        <Link to="/signup" className={primaryButtonClass}>
-          Create customer account
-        </Link>
-        <Link to="/login/customer" className={secondaryButtonClass}>
+        <PillLink to="/signup">Create customer account</PillLink>
+        <PillLink to="/login/customer" variant="secondary" icon="user">
           Customer log in
-        </Link>
-        <Link to="/login/cafe" className={secondaryButtonClass}>
+        </PillLink>
+        <PillLink to="/login/cafe" variant="secondary" icon="store">
           Cafe desk log in
-        </Link>
+        </PillLink>
       </div>
     </AuthShell>
   );
