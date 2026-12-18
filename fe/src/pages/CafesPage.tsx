@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { api, type Cafe, type PassSummary } from "../api";
 import { useAuth } from "../auth";
 import { DoodleCup, Icon, Mascot } from "../components/art";
 import { CityFilter } from "../components/city-filter";
+import { SpecialOffers } from "../components/offers";
 import { SectionTitle } from "../components/ui";
 import { formatCups } from "../lib/format";
 import { MAX_CUPS_PER_PASS } from "../lib/pass";
@@ -37,6 +38,13 @@ export function CafesPage() {
   const [pass, setPass] = useState<PassSummary | null>(null);
   const [visited, setVisited] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
+  const { hash } = useLocation();
+
+  // "See the cafes" offer links to #cafes.
+  useEffect(() => {
+    if (hash !== "#cafes" || cafes.length === 0) return;
+    document.getElementById("cafes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [hash, cafes.length]);
 
   useEffect(() => {
     void (async () => {
@@ -87,6 +95,8 @@ export function CafesPage() {
         </label>
       </header>
 
+      <SpecialOffers />
+
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {guest ? <GuestPassCard /> : <PassCard pass={pass} />}
         <section aria-labelledby="week-title" className="flex flex-col">
@@ -114,7 +124,7 @@ export function CafesPage() {
         </section>
       </div>
 
-      <section aria-labelledby="cafes-title" className="space-y-4">
+      <section id="cafes" aria-labelledby="cafes-title" className="scroll-mt-6 space-y-4">
         <SectionTitle action={<span className="text-[13px] text-mocha">{shown.length} cafes</span>}>
           <span id="cafes-title">Partner cafes</span>
         </SectionTitle>
