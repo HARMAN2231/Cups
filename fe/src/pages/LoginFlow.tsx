@@ -6,7 +6,7 @@ import { secondaryButtonClass, textLinkClass } from "../components/ui";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function panelMeta(pathname: string) {
+function panelMeta(pathname: string, search: string) {
   if (pathname.endsWith("/customer")) {
     return {
       title: "Customer log in",
@@ -15,7 +15,7 @@ function panelMeta(pathname: string) {
           <Link to="/login" className={textLinkClass}>
             Back
           </Link>
-          <Link to="/signup" className={textLinkClass}>
+          <Link to={`/signup${search}`} className={textLinkClass}>
             Create an account
           </Link>
         </div>
@@ -49,9 +49,9 @@ function panelMeta(pathname: string) {
 
 /** Shared auth chrome — only the panel crossfades between chooser / customer / cafe. */
 export function LoginLayout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const reduced = useReducedMotion();
-  const { title, footer } = panelMeta(pathname);
+  const { title, footer } = panelMeta(pathname, search);
 
   return (
     <AuthShell

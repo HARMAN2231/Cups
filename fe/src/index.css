@@ -265,3 +265,11 @@ h2,
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Hide scrollbars on swipe rows (offers strip) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

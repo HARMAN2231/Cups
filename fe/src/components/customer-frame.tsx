@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { loginTo, realPath, takeNext, useAppMode } from "../lib/app-mode";
 
 const items = [
   { href: "/home", label: "Home", icon: HomeIcon, match: (p: string) => p === "/home" || p.startsWith("/home") },
@@ -9,25 +10,44 @@ const items = [
 ];
 
 export function CustomerFrame({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname: rawPath } = useLocation();
+  const navigate = useNavigate();
+  const { guest, to } = useAppMode();
+  const pathname = guest ? realPath(rawPath) : rawPath;
   const focusedCode = pathname.startsWith("/code");
+
+  // After logging in from the App tab (email or Gmail), continue to where they were headed.
+  useEffect(() => {
+    if (guest) return;
+    const next = takeNext();
+    if (next && next !== rawPath) navigate(next, { replace: true });
+  }, [guest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="page-shade min-h-dvh">
       {/* Mobile top bar */}
       <div className="border-b border-border/60 bg-cream text-background lg:hidden">
         <div className="mx-auto flex h-12 max-w-[520px] items-center justify-between px-[22px]">
-          <Link to="/home" className="font-display text-lg font-semibold tracking-[0.04em]">
+          <Link to={to("/home")} className="font-display text-lg font-semibold tracking-[0.04em]">
             Cups
           </Link>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5e3326]">Brewing Co.</span>
+          {guest ? (
+            <Link
+              to={loginTo(pathname)}
+              className="inline-flex min-h-9 items-center rounded-full bg-[#5e3326] px-3.5 text-[12px] font-semibold text-[#eae3d2]"
+            >
+              Log in
+            </Link>
+          ) : (
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5e3326]">Brewing Co.</span>
+          )}
         </div>
       </div>
 
       {/* Desktop top nav */}
       <header className="sticky top-0 z-30 hidden border-b border-border/50 bg-[#120a08]/90 backdrop-blur-md lg:block">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-8 px-8">
-          <Link to="/home" className="font-display text-xl font-semibold tracking-[0.04em] text-cream-deep">
+          <Link to={to("/home")} className="font-display text-xl font-semibold tracking-[0.04em] text-cream-deep">
             Cups
           </Link>
           <nav aria-label="Primary" className="flex items-center gap-1">
@@ -36,7 +56,7 @@ export function CustomerFrame({ children }: { children: ReactNode }) {
               return (
                 <Link
                   key={item.href}
-                  to={item.href}
+                  to={to(item.href)}
                   aria-current={active ? "page" : undefined}
                   className={`rounded-[12px] px-4 py-2 text-[14px] font-semibold transition-colors ${
                     active ? "bg-accent text-white" : "text-text-secondary hover:bg-surface-muted hover:text-cream-deep"
@@ -47,12 +67,22 @@ export function CustomerFrame({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <Link
-            to="/map"
-            className="rounded-[12px] border border-border px-4 py-2 text-[13px] font-semibold text-cream-deep hover:border-accent"
-          >
-            Open map
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to={to("/map")}
+              className="rounded-[12px] border border-border px-4 py-2 text-[13px] font-semibold text-cream-deep hover:border-accent"
+            >
+              Open map
+            </Link>
+            {guest ? (
+              <Link
+                to={loginTo(pathname)}
+                className="rounded-[12px] bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:bg-accent-pressed"
+              >
+                Log in
+              </Link>
+            ) : null}
+          </div>
         </div>
       </header>
 
@@ -63,13 +93,17 @@ export function CustomerFrame({ children }: { children: ReactNode }) {
       >
         {children}
       </div>
-      {focusedCode ? null : <BottomNav />}
+      {guest ? (
+        <p className="sr-only" role="status">
+          You are browsing as a guest.
+        </p>
+      ) : null}
+      {focusedCode ? null : <BottomNav pathname={pathname} to={to} />}
     </div>
   );
 }
 
-function BottomNav() {
-  const { pathname } = useLocation();
+function BottomNav({ pathname, to }: { pathname: string; to: (path: string) => string }) {
   return (
     <nav
       aria-label="Primary"
@@ -82,7 +116,7 @@ function BottomNav() {
           return (
             <Link
               key={item.href}
-              to={item.href}
+              to={to(item.href)}
               aria-current={active ? "page" : undefined}
               className="flex min-h-11 flex-1 flex-col items-center justify-center gap-1 text-text-secondary"
             >

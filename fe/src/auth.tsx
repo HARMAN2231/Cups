@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { api, type User } from "./api";
+import { rememberNext, safeNext } from "./lib/app-mode";
 
 type AuthState = {
   user: User | null;
@@ -51,10 +52,17 @@ export function useAuth() {
 export function GuestOnly({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
+  const next = safeNext(new URLSearchParams(location.search).get("next"));
+
+  // Remember "?next=" (from the App tab's Get my pass) so it survives Gmail sign-in too.
+  useEffect(() => {
+    if (next && !user) rememberNext(next);
+  }, [next, user]);
+
   if (loading) return null;
   if (user?.role === "cafe") return <Navigate to="/cafe" replace />;
   if (user?.role === "customer") {
-    return <Navigate to={`/home${location.hash || ""}`} replace />;
+    return <Navigate to={next ?? `/home${location.hash || ""}`} replace />;
   }
   return children;
 }

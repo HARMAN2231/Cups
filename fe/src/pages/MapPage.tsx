@@ -5,9 +5,11 @@ import { MapPreview } from "../components/map-panel";
 import { PageHeader } from "../components/ui";
 import { distanceMeters, formatDistance } from "../lib/geo";
 import { googleMapsSearchUrl } from "../lib/google-maps";
+import { useAppMode } from "../lib/app-mode";
 
 export function MapPage() {
   const navigate = useNavigate();
+  const { to } = useAppMode();
   const [params] = useSearchParams();
   const city = params.get("city") ?? "";
   const [cities, setCities] = useState<string[]>([]);
@@ -54,7 +56,7 @@ export function MapPage() {
   }, [cafes, origin]);
 
   function onCityChange(next: string) {
-    navigate(next ? `/map?city=${encodeURIComponent(next)}` : "/map");
+    navigate(to(next ? `/map?city=${encodeURIComponent(next)}` : "/map"));
   }
 
   return (
@@ -175,9 +177,10 @@ function CityGroups({ cafes, onPickCity }: { cafes: Cafe[]; onPickCity: (city: s
 }
 
 function CafeRow({ cafe, meters }: { cafe: Cafe; meters: number }) {
+  const { to } = useAppMode();
   return (
     <div className="overflow-hidden rounded-[18px] border border-border/60 bg-surface-muted">
-      <Link to={`/cafes/${cafe.id}`} className="flex gap-0">
+      <Link to={to(`/cafes/${cafe.id}`)} className="flex gap-0">
         <img src={cafe.coverImage} alt="" className="h-[88px] w-[88px] shrink-0 object-cover" />
         <div className="flex min-w-0 flex-1 flex-col justify-center space-y-1 p-3">
           <p className="truncate text-body font-semibold text-cream-deep">{cafe.name}</p>

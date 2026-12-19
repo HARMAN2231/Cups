@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Cafe } from "../api";
 import { formatCups } from "../lib/format";
+import { useAppMode } from "../lib/app-mode";
 
 /** Fluid cafe tile — same markup from phone to desktop; grid decides columns. */
 export function CafeCard({
@@ -11,8 +12,9 @@ export function CafeCard({
   cafe: Cafe;
   meta?: string;
 }) {
+  const { to } = useAppMode();
   return (
-    <Link to={`/cafes/${cafe.id}`} className="cafe-card group">
+    <Link to={to(`/cafes/${cafe.id}`)} className="cafe-card group">
       <div className="cafe-card-media">
         <img src={cafe.coverImage} alt="" loading="lazy" />
         <div className="cafe-card-shade" />

@@ -8,6 +8,14 @@ be/   Go HTTP API (chi + pgx)
 docker-compose.yml  Local Postgres
 ```
 
+## New on `Cups_191226N`
+
+Release 1.0.0's design, plus these features from `cups-191226`:
+
+- **App tab (guest mode)** — `/app` opens Home, Plans, Cafés, Map, café pages and Profile without logging in. Account actions show **Get my pass**, which asks to log in and then returns to Plans — for email login and Gmail (the destination is remembered for 30 minutes across the Google round trip). Logged-in customers who open an `/app` link land on the same page in their own app.
+- **Special offers** on Home (guests and customers): *Invite & save 30%* opens a share sheet with a demo invite link (Copy, WhatsApp, Email, and the device share menu where supported), *First 100 get 10 extra cups monthly*, and *Café hopper*. Offers are display-only for now.
+- **Search** on the Cafés page, by café name, area or city.
+
 ## Prerequisites
 
 - Docker (for Postgres)
@@ -40,6 +48,7 @@ Schema updates: add `be/internal/db/migrations/00N_*.sql`, then run `go run ./cm
 
 - UI: http://localhost:5173  
 - API: http://localhost:8080  
+- App (browse without logging in): http://localhost:5173/app  
 - About / Contact: http://localhost:5173/about · http://localhost:5173/contact  
 
 ### Premium motion notes

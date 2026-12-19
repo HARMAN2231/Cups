@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Cafe } from "../api";
 import { loadGoogleMaps, mapsEnabled } from "../lib/google-maps";
+import { useAppMode } from "../lib/app-mode";
 
 type Point = { lat: number; lng: number };
 
@@ -51,6 +52,7 @@ function GoogleCafeMap({
   className?: string;
 }) {
   const navigate = useNavigate();
+  const { to } = useAppMode();
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
@@ -104,7 +106,7 @@ function GoogleCafeMap({
             position,
             title: cafe.name,
           });
-          marker.addListener("click", () => navigate(`/cafes/${cafe.id}`));
+          marker.addListener("click", () => navigate(to(`/cafes/${cafe.id}`)));
           markersRef.current.push(marker);
         }
 
@@ -168,6 +170,7 @@ function SchematicMap({
   origin: Point | null;
   className?: string;
 }) {
+  const { to } = useAppMode();
   const points = cafes.filter((c) => c.lat != null && c.lng != null);
   if (points.length === 0) {
     return (
@@ -216,7 +219,7 @@ function SchematicMap({
       {points.map((cafe) => (
         <Link
           key={cafe.id}
-          to={`/cafes/${cafe.id}`}
+          to={to(`/cafes/${cafe.id}`)}
           className="absolute z-[3] -translate-x-1/2 -translate-y-full"
           style={pos(cafe.lat!, cafe.lng!)}
           title={cafe.name}

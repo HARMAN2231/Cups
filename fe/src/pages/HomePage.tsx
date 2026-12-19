@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { api, type ActivityItem, type Cafe, type PassSummary } from "../api";
 import { useAuth } from "../auth";
 import { CityFilter } from "../components/city-filter";
+import { SpecialOffers } from "../components/offers";
 import { MapPreview } from "../components/map-panel";
 import { PageHeader, primaryButtonClass, SurfaceCard } from "../components/ui";
 import { formatCups, formatIstDate, formatPaise, formatRupees } from "../lib/format";
@@ -16,6 +17,7 @@ import {
 } from "../lib/pass";
 import { ScrollReveal, ScrollStagger, staggerItem } from "../premium/ScrollReveal";
 import { PAGE_THEMES } from "../premium/themes";
+import { loginTo, useAppMode } from "../lib/app-mode";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -67,6 +69,7 @@ function weekStrip(redeemedDates: Set<string>) {
 
 export function HomePage() {
   const { user } = useAuth();
+  const { guest, to } = useAppMode();
   const [params] = useSearchParams();
   const city = params.get("city") ?? "";
   const [cities, setCities] = useState<string[]>([]);
@@ -79,20 +82,18 @@ export function HomePage() {
 
   useEffect(() => {
     void (async () => {
-      const [cityRes, cafeRes, passRes, actRes] = await Promise.all([
-        api.listCities(),
-        api.listCafes(city || undefined),
-        api.getPass(),
-        api.activity(),
-      ]);
+      const [cityRes, cafeRes] = await Promise.all([api.listCities(), api.listCafes(city || undefined)]);
       setCities(cityRes.cities);
       setCafes(cafeRes.cafes);
+      if (guest) return;
+      const [passRes, actRes] = await Promise.all([api.getPass(), api.activity()]);
       setPass(passRes.pass);
       setActivity(actRes.activity);
     })();
-  }, [city]);
+  }, [city, guest]);
 
   useEffect(() => {
+    if (guest) return;
     let cancelled = false;
     setDayLoading(true);
     void api
@@ -106,7 +107,7 @@ export function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedDate]);
+  }, [selectedDate, guest]);
 
   const selected = city && cities.includes(city) ? city : "all";
   const origin = useMemo(() => {
@@ -148,13 +149,28 @@ export function HomePage() {
   const newlyOpened = cafesWithDist.filter((c) => c.cafe.isNew).slice(0, 3);
   const mapCafes = cafesWithDist.slice(0, 6);
 
-  if (!pass || !user) return null;
+  if (!guest && (!pass || !user)) return null;
+
+  const greet = greetingForNow();
+  if (guest || !pass || !user) {
+    return (
+      <GuestHome
+        greet={greet}
+        cities={cities}
+        selected={selected}
+        city={city}
+        mapCafes={mapCafes.map((c) => c.cafe)}
+        origin={origin}
+        newlyOpened={newlyOpened}
+        to={to}
+      />
+    );
+  }
 
   const cupsUsed = Math.floor(pass.cupsUsed);
   const cupsLeft = Math.max(0, MAX_CUPS_PER_PASS - cupsUsed);
   const progressPct = Math.min(100, Math.round((cupsUsed / MAX_CUPS_PER_PASS) * 100));
   const name = firstName(user.name);
-  const greet = greetingForNow();
 
   const headline = pass.active
     ? pass.redeemedToday
@@ -178,6 +194,8 @@ export function HomePage() {
           </div>
         </div>
       </ScrollReveal>
+
+      <SpecialOffers />
 
       {pass.active ? (
         <ScrollReveal>
@@ -474,6 +492,147 @@ export function HomePage() {
             </section>
           </ScrollReveal>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Home for the App tab (not logged in): browse cafés, offers and the map; "Get my pass" logs in. */
+function GuestHome({
+  greet,
+  cities,
+  selected,
+  city,
+  mapCafes,
+  origin,
+  newlyOpened,
+  to,
+}: {
+  greet: string;
+  cities: string[];
+  selected: string;
+  city: string;
+  mapCafes: Cafe[];
+  origin: { lat: number; lng: number } | null;
+  newlyOpened: { cafe: Cafe; meters: number | null }[];
+  to: (path: string) => string;
+}) {
+  return (
+    <div className="space-y-8 lg:space-y-10">
+      <ScrollReveal y={16}>
+        <div className="hero-banner lg:aspect-[21/9]">
+          <img src={PAGE_THEMES.home.still} alt="" className="absolute inset-0 size-full object-cover" />
+          <div className="hero-banner-copy space-y-2">
+            <PageHeader
+              eyebrow={greet}
+              title="Find your next cup"
+              subtitle="Look around first. Log in only when you want a pass."
+            />
+          </div>
+        </div>
+        <Link to={loginTo("/plans")} className={`${primaryButtonClass} mt-4 sm:max-w-xs`}>
+          Get my pass
+        </Link>
+      </ScrollReveal>
+
+      <SpecialOffers />
+
+      <ScrollReveal delay={0.04}>
+        <div className="w-full lg:max-w-md">
+          <CityFilter cities={cities} value={selected} basePath={to("/home")} />
+        </div>
+      </ScrollReveal>
+
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-10">
+        <div className="space-y-7">
+          <section className="space-y-3">
+            <h2 className="text-h3 text-cream-deep">Plans</h2>
+            <ScrollStagger className="grid grid-cols-2 gap-3">
+              <motion.div variants={staggerItem}>
+                <Link to={to("/plans")} className="block overflow-hidden rounded-[18px] border border-border/60 bg-surface-muted">
+                  <img src="/images/coffees/iced-latte.jpg" alt="" className="aspect-square w-full object-cover" />
+                  <div className="space-y-0.5 p-3">
+                    <p className="text-label text-accent">30 cups</p>
+                    <p className="text-h3 text-cream-deep">{formatPaise(PASS_PRICE_PAISE)}</p>
+                    <p className="text-body-small text-text-secondary">Valid 30 days</p>
+                  </div>
+                </Link>
+              </motion.div>
+              <motion.div variants={staggerItem}>
+                <Link to={to("/plans")} className="block overflow-hidden rounded-[18px] border border-border/60 bg-surface-muted">
+                  <img src="/images/coffees/cold-brew.jpg" alt="" className="aspect-square w-full object-cover" />
+                  <div className="space-y-0.5 p-3">
+                    <p className="text-label text-accent">Yearly</p>
+                    <p className="text-h3 text-cream-deep">{formatPaise(YEARLY_PASS_PAISE)}</p>
+                    <p className="text-body-small text-text-secondary">360 cups</p>
+                  </div>
+                </Link>
+              </motion.div>
+            </ScrollStagger>
+            <p className="text-body-small text-text-secondary">
+              Or pay at café · {formatRupees(DAILY_HABIT_RUPEES)} / cup without a pass
+            </p>
+          </section>
+
+          {newlyOpened.length > 0 ? (
+            <section className="space-y-3">
+              <h2 className="text-h3 text-cream-deep">Newly opened</h2>
+              <ScrollStagger key={selected} className="grid gap-2.5">
+                {newlyOpened.map(({ cafe, meters }) => (
+                  <motion.div key={cafe.id} variants={staggerItem}>
+                    <Link to={to(`/cafes/${cafe.id}`)} className="flex overflow-hidden rounded-[18px] border border-border/60 bg-surface-muted">
+                      <img src={cafe.coverImage} alt="" className="h-[88px] w-[88px] shrink-0 object-cover" />
+                      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3.5 py-2.5">
+                        <p className="text-label text-accent">New</p>
+                        <p className="truncate text-h3 text-cream-deep">{cafe.name}</p>
+                        <p className="truncate text-body-small text-text-secondary">
+                          {meters != null ? formatDistance(meters) : cafe.shortAddress}
+                        </p>
+                      </div>
+                    </Link>
+                  </motion.div>
+                ))}
+              </ScrollStagger>
+            </section>
+          ) : null}
+
+          <Link to={to("/cafes")} className={`${primaryButtonClass} lg:max-w-sm`}>
+            Browse all cafés
+          </Link>
+        </div>
+
+        <ScrollReveal>
+          <section className="space-y-3">
+            <div className="flex items-end justify-between gap-3">
+              <h2 className="text-h3 text-cream-deep">Cafés around you</h2>
+              <Link
+                to={to(city ? `/map?city=${encodeURIComponent(city)}` : "/map")}
+                className="text-body-small font-semibold text-accent"
+              >
+                Open map
+              </Link>
+            </div>
+            {selected !== "all" ? (
+              <MapPreview cafes={mapCafes} origin={origin} />
+            ) : (
+              <div className="space-y-3 rounded-[22px] border border-border/60 bg-surface-muted px-4 py-5">
+                <p className="text-h3 text-cream-deep">Pick a city for the map</p>
+                <p className="text-body-small text-text-secondary">Choose a city to see partner cafés on the map.</p>
+                <div className="flex flex-wrap gap-2">
+                  {cities.slice(0, 8).map((c) => (
+                    <Link
+                      key={c}
+                      to={to(`/home?city=${encodeURIComponent(c)}`)}
+                      className="rounded-[12px] border border-border bg-surface px-3 py-2 text-[13px] font-semibold text-cream-deep hover:border-accent/50"
+                    >
+                      {c}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        </ScrollReveal>
       </div>
     </div>
   );

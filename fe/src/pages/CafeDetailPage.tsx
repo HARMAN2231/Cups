@@ -7,6 +7,7 @@ import { distanceMeters, formatDistance } from "../lib/geo";
 import { googleMapsSearchUrl } from "../lib/google-maps";
 import { readNotice } from "../lib/notices";
 import { redeemBlock } from "../lib/pass";
+import { loginTo, useAppMode } from "../lib/app-mode";
 
 function tagLabel(tag: string) {
   if (tag === "best_seller") return "Best seller";
@@ -18,6 +19,7 @@ export function CafeDetailPage() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { guest } = useAppMode();
   const [cafe, setCafe] = useState<Cafe | null>(null);
   const [pass, setPass] = useState<PassSummary | null>(null);
   const [pending, setPending] = useState(false);
@@ -25,11 +27,11 @@ export function CafeDetailPage() {
 
   useEffect(() => {
     void (async () => {
-      const [cafeRes, passRes] = await Promise.all([api.getCafe(id), api.getPass()]);
+      const cafeRes = await api.getCafe(id);
       setCafe(cafeRes.cafe);
-      setPass(passRes.pass);
+      if (!guest) setPass((await api.getPass()).pass);
     })();
-  }, [id]);
+  }, [id, guest]);
 
   const distance = useMemo(() => {
     if (!cafe?.lat || !cafe?.lng) return null;
@@ -37,14 +39,16 @@ export function CafeDetailPage() {
     return distanceMeters({ lat: cafe.lat + 0.002, lng: cafe.lng - 0.001 }, { lat: cafe.lat, lng: cafe.lng });
   }, [cafe]);
 
-  if (!cafe || !pass) return null;
+  if (!cafe || (!guest && !pass)) return null;
 
-  const block = redeemBlock({
-    active: pass.active,
-    cupsUsed: pass.cupsUsed,
-    redeemedToday: pass.redeemedToday,
-    visitCups: cafe.cupTenths / 10,
-  });
+  const block = pass
+    ? redeemBlock({
+        active: pass.active,
+        cupsUsed: pass.cupsUsed,
+        redeemedToday: pass.redeemedToday,
+        visitCups: cafe.cupTenths / 10,
+      })
+    : "inactive";
   const menu = cafe.menu ?? [];
 
   async function onRedeem(e: FormEvent) {
@@ -86,7 +90,11 @@ export function CafeDetailPage() {
               Open in Google Maps →
             </a>
           ) : null}
-          {pass.active && !block ? (
+          {guest || !pass ? (
+            <Link to={loginTo("/plans")} className={`${primaryButtonClass} lg:max-w-md`}>
+              Get my pass →
+            </Link>
+          ) : pass.active && !block ? (
             <form onSubmit={onRedeem} className="lg:max-w-md">
               <SubmitButton pending={pending} pendingLabel="Creating code">
                 Redeem today&apos;s cup →

@@ -29,6 +29,9 @@ export function WelcomePage() {
         </Link>
 
         <div className="landing-top-actions">
+          <Link to="/app" className="landing-top-link">
+            App
+          </Link>
           <Link to="/login" className="landing-top-link">
             Log in
           </Link>
@@ -56,6 +59,12 @@ export function WelcomePage() {
               Log In
             </Link>
           </div>
+          <p className="landing-lede" style={{ marginTop: "0.9rem", fontSize: "0.95rem" }}>
+            Just looking?{" "}
+            <Link to="/app" style={{ color: "inherit", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 4 }}>
+              Explore the app without logging in →
+            </Link>
+          </p>
           <p className="landing-trust">
             <span className="landing-trust-dots" aria-hidden="true">
               <i />

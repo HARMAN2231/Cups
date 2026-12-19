@@ -295,3 +295,20 @@
   }
 }
 
+
+/* App tab link: keep the top bar on one line on phones */
+.landing-top-link {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .landing-top-actions {
+    gap: 0.1rem;
+  }
+  .landing-top-link {
+    padding: 0.45rem 0.45rem;
+  }
+  .landing-top-cta {
+    white-space: nowrap;
+    padding-inline: 0.85rem;
+  }
+}

@@ -14,12 +14,14 @@ import {
   redeemBlock,
 } from "../lib/pass";
 import { PAGE_THEMES } from "../premium/themes";
+import { loginTo, useAppMode } from "../lib/app-mode";
 
 type PlanKey = "pay" | "monthly" | "yearly";
 
 export function PlansPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { guest, to } = useAppMode();
   const [pass, setPass] = useState<PassSummary | null>(null);
   const [plan, setPlan] = useState<PlanKey>("monthly");
   const [pending, setPending] = useState(false);
@@ -31,21 +33,24 @@ export function PlansPage() {
   }
 
   useEffect(() => {
-    void load();
-  }, []);
+    if (!guest) void load();
+  }, [guest]);
 
-  if (!pass) return null;
+  if (!guest && !pass) return null;
 
-  const block = redeemBlock({
-    active: pass.active,
-    cupsUsed: pass.cupsUsed,
-    redeemedToday: pass.redeemedToday,
-  });
+  const block = pass
+    ? redeemBlock({ active: pass.active, cupsUsed: pass.cupsUsed, redeemedToday: pass.redeemedToday })
+    : "inactive";
 
   async function onSubscribe(e: FormEvent) {
     e.preventDefault();
     if (plan === "pay") {
-      navigate("/cafes");
+      navigate(to("/cafes"));
+      return;
+    }
+    if (guest) {
+      // Log in (or sign up) first, then come back here to subscribe.
+      navigate(loginTo("/plans"));
       return;
     }
     setPending(true);
@@ -58,7 +63,7 @@ export function PlansPage() {
     }
   }
 
-  if (pass.active) {
+  if (pass?.active) {
     return (
       <div className="mx-auto max-w-[720px] space-y-6">
         <PageHeader title="Your plan" subtitle="One cup a day on your active pass." />
@@ -92,8 +97,9 @@ export function PlansPage() {
     );
   }
 
-  const cta =
-    plan === "monthly"
+  const cta = guest && plan !== "pay"
+    ? "Get my pass"
+    : plan === "monthly"
       ? `Subscribe for ${formatPaise(PASS_PRICE_PAISE)}`
       : plan === "yearly"
         ? `Subscribe for ${formatPaise(YEARLY_PASS_PAISE)}`
@@ -151,7 +157,11 @@ export function PlansPage() {
           <SubmitButton pending={pending} pendingLabel="Activating">
             {cta}
           </SubmitButton>
-          <p className="text-center text-body-small text-text-secondary">Demo checkout only. No real payment is collected.</p>
+          <p className="text-center text-body-small text-text-secondary">
+            {guest
+              ? "Log in or create an account to subscribe. Demo checkout, no payment."
+              : "Demo checkout only. No real payment is collected."}
+          </p>
         </form>
       </div>
     </div>

@@ -27,6 +27,9 @@ export function MarketingChrome({ children }: { children: ReactNode }) {
         </Link>
 
         <div className="flex items-center gap-2">
+          <Link to="/app" className="px-2 text-[0.9rem] font-semibold text-[#5e3326] no-underline hover:text-[#0e0605]">
+            App
+          </Link>
           <Link to="/login" className="text-[0.9rem] font-semibold text-[#5e3326] no-underline hover:text-[#0e0605]">
             Log in
           </Link>
